@@ -368,6 +368,49 @@ try{
     console.log(`PASS search recovery ${width}/${theme}: shared retry, busy state, retained filters, focus, empty and stale results`);
     await page.close();
   }
+  for(const width of [320,375,1440]) for(const theme of ['light','dark','contrast']) {
+    const page=await freshPage({viewport:{width,height:667}});
+    await page.addInitScript(theme=>{localStorage.setItem('eleonora-appearance-v2',theme);sessionStorage.setItem('cathedral-construction-dismissed','yes');},theme);
+    let phase='catalogue-failure',release;
+    await page.route('**/assets/library/expanded/catalogue.json',async route=>{
+      if(phase==='catalogue-failure')return route.fulfill({status:503,body:'unavailable'});
+      if(phase==='recover')await new Promise(resolve=>release=resolve);
+      return route.continue();
+    });
+    await page.route('**/assets/library/expanded/visuals/index.json',route=>phase==='visual-failure'?route.fulfill({status:503,body:'unavailable'}):route.continue());
+    // Isolate bootstrap recovery; ordinary full-text integration is checked above.
+    await page.route('**/assets/library/expanded/search-parts.json',route=>route.fulfill({contentType:'application/json',body:'[]'}));
+    await page.goto(`${base}reading.html`,{waitUntil:'domcontentloaded'});await page.reload({waitUntil:'domcontentloaded'});
+    const retry=page.locator('#sourceSearchRetry'),status=page.locator('#sourceCount');
+    await retry.waitFor({state:'visible'});
+    assert.ok((await status.innerText()).includes('catalogue could not load'));
+    assert.equal(await status.isVisible(),true,'Catalogue failure must be exposed in the visible status');
+    assert.equal(await page.locator('#sourceBook').isDisabled(),true);
+    await page.locator('#sourceSearch').fill('copper');await page.waitForTimeout(300);
+    assert.ok((await status.innerText()).includes('catalogue could not load'),'Typing must not start search before catalogue readiness');
+    phase='visual-failure';await retry.click();await retry.waitFor({state:'visible'});
+    assert.ok((await status.innerText()).includes('catalogue could not load'));
+    const bounds=await retry.boundingBox();assert.ok(bounds.width>=48&&bounds.height>=48);
+    assert.equal(await retry.getAttribute('data-ui-component'),'button');
+    const contrast=await page.evaluate(auditTextContrast);assert.equal(contrast.failures.length,0);
+    await retry.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+    await page.screenshot({path:resolve(recoveryEvidence,`catalogue-retry-${width}-${theme}.png`)});
+    phase='recover';await retry.focus();await page.keyboard.press('Enter');
+    await page.waitForFunction(()=>document.querySelector('#sourceCount').textContent==='Loading the source catalogue…');
+    assert.equal(await page.locator('#sourceResults').getAttribute('aria-busy'),'true');
+    assert.equal(await page.locator('#sourceSearch').evaluate(el=>el===document.activeElement),true);
+    while(!release)await page.waitForTimeout(10);release();
+    await page.waitForFunction(()=>document.querySelector('#sourceCount').textContent==='0 pages · 0 sources');
+    assert.equal(await page.locator('#sourceBook').isEnabled(),true);
+    assert.equal(await page.locator('#sourceScope').isEnabled(),true);
+    assert.equal(await page.locator('#sourceSearch').inputValue(),'copper');
+    assert.equal(await retry.isVisible(),false);
+    const ids=await page.locator('#sourceBook option').evaluateAll(options=>options.map(o=>o.value));
+    assert.ok(ids.length>1);assert.equal(ids.length,new Set(ids).size,'Recovery must not duplicate catalogue options');
+    assert.ok(await page.locator('#shelves article').count()>0,'Book discovery must recover');
+    console.log(`PASS catalogue recovery ${width}/${theme}: visible failure, metadata retry, busy state, query/focus and restored discovery`);
+    await page.close();
+  }
   if(process.env.FULL_PAGE_AUDIT==='1') {
     const folder=resolve(root,'.audit-artifacts');await mkdir(folder,{recursive:true});
     const reports=[];

@@ -197,3 +197,8 @@ The page audit uses a separate browser context for each appearance capture, with
 ### Search-index recovery · 28 November 2026
 
 The static Reading adapter consumes a pre-rendered shared React Button for search retries. The generated reader-controls object adds searchRetryButton without changing its existing keys. Current query/filter state stays in the existing controls. The result region exposes busy state, hides stale results during loading/failure, and restores them only after the current request succeeds. Retry activation returns focus to the persistent search field before hiding the action; status text remains in the existing role=status region. Surface/foreground and 48 px control values remain owned by the shared Tailwind styles and injectable theme tokens.
+
+
+### Catalogue readiness and recovery · 28 November 2026
+
+The Reading adapter routes both search-index and catalogue/visual-metadata failures through the same shared retry Button and visible role=status region. It owns one in-flight catalogue load. Query input remains available during loading, while book/scope filters remain disabled and search waits for metadata readiness. Recovery retains the typed query, returns focus to that input and restores discovery after success. The hidden stats summary is not the error-feedback destination. No new component markup or theme values are introduced.

@@ -281,7 +281,10 @@
     return loads.get(scope);
   }
   let searchRequest = 0;
+  let catalogueReady = false;
+  let catalogueLoad;
   async function search() {
+    if (!catalogueReady) return;
     const request = ++searchRequest;
     if (document.activeElement === $("sourceSearchRetry")) $("sourceSearch").focus({ preventScroll: true });
     $("sourceSearchRetry").hidden = true;
@@ -320,7 +323,7 @@
       if (request === searchRequest) $("sourceResults").setAttribute("aria-busy", "false");
     }
   }
-  $("sourceSearchRetry").onclick = search;
+  $("sourceSearchRetry").onclick = () => catalogueReady ? search() : loadCatalogue();
   let timer;
   $("sourceSearch").oninput = () => {
     clearTimeout(timer);
@@ -415,7 +418,16 @@
     modal.append(button);
   }
   new MutationObserver(syncRecipeSourceAction).observe(modal, { childList: true });
-  Promise.all(["assets/library/expanded/catalogue.json", "assets/library/expanded/visuals/index.json"].map(async url => {
+  function loadCatalogue() {
+    if (catalogueLoad) return catalogueLoad;
+    if (document.activeElement === $("sourceSearchRetry")) $("sourceSearch").focus({ preventScroll: true });
+    $("sourceSearchRetry").hidden = true;
+    $("sourceBook").disabled = true;
+    $("sourceScope").disabled = true;
+    $("sourceCount").textContent = "Loading the source catalogue…";
+    $("sourceResults").setAttribute("aria-busy", "true");
+    $("sourceResults").hidden = true;
+    catalogueLoad = Promise.all(["assets/library/expanded/catalogue.json", "assets/library/expanded/visuals/index.json"].map(async url => {
     const r = await fetch(url);
     if (!r.ok) throw Error("Source catalogue unavailable");
     return r.json();
@@ -423,6 +435,8 @@
     .then(([data, visualData]) => {
       visuals = visualData;
       books = data;
+      bookMap.clear();
+      $("sourceBook").length = 1;
       books.forEach((b) => bookMap.set(b.id, b));
       syncRecipeSourceAction();
       const unique = books.filter((b) => !b.duplicateOf),
@@ -452,16 +466,26 @@
       document.querySelector('[data-book-filter="indexed"]').textContent =
         "With recipe pages";
       renderShelves();
+      catalogueReady = true;
+      $("sourceBook").disabled = false;
+      $("sourceScope").disabled = false;
       // Other rooms share source-reader links, not the hidden full-text catalogue.
       if (document.body.dataset.page === "reading") search();
+      else $("sourceResults").setAttribute("aria-busy", "false");
       const requested = new URLSearchParams(location.search);
       if (requested.has("book") && bookMap.has(requested.get("book"))) {
         openPage(requested.get("book"), Number(requested.get("page")) || 1);
       }
     })
     .catch(() => {
-      $("sourceStats").textContent =
-        "The source catalogue could not load. Reload to retry.";
-    });
+      const message = "The source catalogue could not load. Try again to open the library.";
+      $("sourceStats").textContent = message;
+      $("sourceCount").textContent = message;
+      $("sourceResults").setAttribute("aria-busy", "false");
+      $("sourceSearchRetry").hidden = false;
+    }).finally(() => { catalogueLoad = null; });
+    return catalogueLoad;
+  }
+  loadCatalogue();
   window.openLibraryPage = openPage;
 })();
