@@ -17,3 +17,14 @@ try {
   const controls=JSON.parse(execFileSync(process.execPath,[template.pathname],{encoding:'utf8'}));
   writeFileSync(new URL('assets/design-system/page-navigation.js',root),'window.cathedralPageNavigation='+JSON.stringify({...controls,stylesheet:'assets/design-system/notice.css?v='+styleVersion})+';\n');
 } finally {rmSync(template,{force:true});}
+
+// Render the same reusable Icon used by React consumers into the static shell.
+const iconTemplate=new URL('shell-icons-template.cjs',root);
+try {
+  await build({stdin:{contents:"import {renderToStaticMarkup} from 'react-dom/server';import {Icon} from '../../packages/ui/src/icon';import symbols from '../../packages/ui/src/material-symbols.json';process.stdout.write(JSON.stringify(Object.fromEntries(Object.keys(symbols).map(name=>[name,renderToStaticMarkup(<Icon name={name}/>)]))));",resolveDir:new URL('.',import.meta.url).pathname,loader:'tsx'},bundle:true,platform:'node',format:'cjs',jsx:'automatic',define:{'process.env.NODE_ENV':'\"production\"'},outfile:iconTemplate.pathname});
+  const icons=JSON.parse(execFileSync(process.execPath,[iconTemplate.pathname],{encoding:'utf8'}));
+  const replaceIcons=html=>html.replace(/<span class="material-symbols-rounded cnx-icon-svg[^"]*"[^>]*data-icon="([a-z_]+)"[^>]*><svg[\s\S]*?<\/svg><\/span>/g,(whole,name)=>icons[name]||whole).replace(/<span class="material-symbols-rounded" aria-hidden="true">([a-z_]+)<\/span>/g,(whole,name)=>icons[name]||whole);
+  let html=readFileSync(indexPath,'utf8');
+  html=html.replace(/<(header|dialog|nav)\b[^>]*(?:class="threshold"|id="settingsDialog"|class="mobile-nav")[^>]*>[\s\S]*?<\/\1>/g,replaceIcons);
+  writeFileSync(indexPath,html);
+} finally {rmSync(iconTemplate,{force:true});}

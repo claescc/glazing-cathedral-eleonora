@@ -88,6 +88,26 @@ async function showFooter(page,footer) {
   });
 }
 try{
+  const shellEvidence=resolve(root,'.audit-artifacts');await mkdir(shellEvidence,{recursive:true});
+  // A failed icon-font download must not replace navigation with clipped ligatures.
+  for(const route of ['index','reading'])for(const width of [320,375,1440])for(const theme of ['light','dark','contrast']) {
+    const page=await freshPage({viewport:{width,height:900}});
+    await page.addInitScript(theme=>{sessionStorage.setItem('cathedral-construction-dismissed','yes');localStorage.setItem('eleonora-appearance-v2',theme);},theme);
+    await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//,r=>r.abort());
+    await page.goto(`${base}${route}.html`,{waitUntil:'domcontentloaded'});await page.reload({waitUntil:'domcontentloaded'});
+    const icons=page.locator('.threshold nav:first-child [data-ui-component="icon"], .mobile-nav [data-ui-component="icon"], #settingsClose [data-ui-component="icon"]');
+    assert.equal(await icons.count(),15,'All shell icons must use the reusable SVG component');
+    for(const icon of await icons.evaluateAll(es=>es.filter(e=>e.checkVisibility()).map(e=>({name:e.dataset.icon,text:e.textContent.trim(),paths:e.querySelectorAll('svg path').length,width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height})))) {
+      assert.equal(icon.text,'','SVG navigation must contain no fallback ligature text');assert.ok(icon.paths>0,icon.name+' has a vector path');
+      assert.equal(icon.width,24,icon.name+' retains icon width without fonts');assert.equal(icon.height,24,icon.name+' retains icon height without fonts');
+    }
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Font failure must not overflow the shell');
+    await page.getByRole('button',{name:'Settings',exact:true}).click();await page.locator('#settingsDialog').waitFor({state:'visible'});
+    await page.getByRole('button',{name:'Close settings',exact:true}).click();
+    if(route==='index'&&width===375)await page.screenshot({path:resolve(shellEvidence,`shell-icons-${theme}.png`)});
+    console.log(`PASS shell SVG icons ${route}/${width}/${theme}: fonts blocked, fixed geometry, named controls and Settings interaction`);
+    await page.close();
+  }
   for(const route of ['index','reading'])for(const [width,height] of [[320,256],[375,667],[1440,900]]) {
     const page=await freshPage({viewport:{width,height}});
     await page.addInitScript(()=>sessionStorage.setItem('cathedral-construction-dismissed','yes'));

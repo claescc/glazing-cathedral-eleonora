@@ -202,3 +202,12 @@ The static Reading adapter consumes a pre-rendered shared React Button for searc
 ### Catalogue readiness and recovery · 28 November 2026
 
 The Reading adapter routes both search-index and catalogue/visual-metadata failures through the same shared retry Button and visible role=status region. It owns one in-flight catalogue load. Query input remains available during loading, while book/scope filters remain disabled and search waits for metadata readiness. Recovery retains the typed query, returns focus to that input and restores discovery after success. The hidden stats summary is not the error-feedback destination. No new component markup or theme values are introduced.
+
+
+### Font-independent shell icons · 29 November 2026
+
+A controlled production font failure exposed clipped ligature words in the global navigation. The reusable React Icon now renders locally vendored Google Material Symbols Rounded SVG paths into the static top app bar, primary navigation and Settings close action during the normal build. Its decorative wrapper retains aria-hidden. Settings now has an explicit accessible name because its text is hidden at compact widths; existing labels name the remaining controls. The shared Tailwind package owns its fixed geometry through --ui-icon-size and currentColor; another brand can override the token. Original photography, text and destinations remain unchanged. Other content icons still use the existing font and remain migration work.
+
+The vendored paths come from Google's material-design-icons repository, symbols/web/<name>/materialsymbolsrounded/<name>_24px.svg, retrieved 29 November 2026; the Apache 2.0 licence is retained in packages/ui/MATERIAL-SYMBOLS-LICENSE.txt. Source: https://github.com/google/material-design-icons. Google documents SVG distribution in https://developers.google.com/fonts/docs/material_symbols (updated 26 September 2024).
+
+Regression checks block Google Fonts requests on Home and Reading at 320, 375 and 1440 px in light, dark and high contrast. They check inline paths, absence of ligature text, fixed visible icon bounds, named working Settings controls and no horizontal overflow. This addresses the shell icon-loading defect; it does not establish resolution of the separate asynchronous content layout shifts.

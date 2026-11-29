@@ -3,6 +3,9 @@
 @import 'tailwindcss/theme.css';
 @import 'tailwindcss/utilities.css';
 @source './*.tsx';
+/* Inline icons retain geometry and currentColor without downloading a font. */
+.cnx-icon-svg { inline-size:var(--ui-icon-size)!important; block-size:var(--ui-icon-size)!important; min-inline-size:0; flex:0 0 var(--ui-icon-size); }
+.cnx-icon-svg > svg { display:block; inline-size:100%; block-size:100%; fill:currentColor; stroke:none; }
 @theme inline {
   --spacing-control: var(--ui-control-height);
   --outline-width-focus: var(--ui-focus-width);
