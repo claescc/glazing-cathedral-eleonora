@@ -108,6 +108,41 @@ try{
     console.log(`PASS shell SVG icons ${route}/${width}/${theme}: fonts blocked, fixed geometry, named controls and Settings interaction`);
     await page.close();
   }
+  // Literal notation aliases must not split discovery or erase source distinctions.
+  for(const width of [320,375,1440])for(const theme of ['light','dark','contrast']) {
+    const page=await freshPage({viewport:{width,height:900}});
+    await page.addInitScript(theme=>{sessionStorage.setItem('cathedral-construction-dismissed','yes');localStorage.setItem('eleonora-appearance-v2',theme);},theme);
+    await page.goto(`${base}atlas.html`,{waitUntil:'domcontentloaded'});await page.reload({waitUntil:'domcontentloaded'});
+    await page.locator('#wall .tile').first().waitFor();
+    const disclosure=page.locator('#atlas .atlas-advanced');
+    if(!await disclosure.evaluate(e=>e.open))await disclosure.locator('summary').click();
+    const filter=page.locator('#coneFilter');
+    assert.match(await filter.ariaSnapshot(),/Firing range \(cone\)/,'Native firing selector retains its accessible label');
+    const options=await filter.locator('option').evaluateAll(es=>es.map(e=>e.value));
+    assert.equal(await filter.getAttribute('id'),'coneFilter');
+    assert.ok(options.includes('05')&&options.includes('5'),'Cone 05 and cone 5 remain distinct options: '+JSON.stringify(options));
+    for(const alias of ['5-6','Cone 5–6','6-8','9-10','Cone 9–10','Cone 06–04'])assert.ok(!options.includes(alias),'Duplicate alias must not be offered: '+alias);
+    const cases=[['5–6',['5-6','5–6','Cone 5–6']],['6–8',['6-8','6–8']],['9–10',['9-10','9–10','Cone 9–10']],['06–04',['06–04','Cone 06–04']],['05',['05']],['5',['5']],['Cone 9–10 reconstruction',['Cone 9–10 reconstruction']],['4–5½',['4-5½']]];
+    for(const [value,rawValues] of cases) {
+      const expected=await page.evaluate(values=>collection.filter(x=>x.image&&values.includes(String(x.cone))).map(x=>x.id).sort(),rawValues);
+      assert.ok(expected.length>0&&expected.length<=36,'Fixture must fit one result page');
+      await filter.focus();await filter.selectOption(value);
+      assert.equal(await filter.evaluate(e=>e===document.activeElement),true,'Changing the filter retains keyboard focus');
+      const actual=await page.locator('#wall .tile').evaluateAll(es=>es.map(e=>e.dataset.id).sort());
+      assert.deepEqual(actual,expected,value+' must expose exactly the source records in its notation group');
+      assert.equal(await page.locator('#resultCount').textContent(),`Showing ${expected.length} of ${expected.length}`);
+      if(value==='5–6') {
+        const labels=await page.locator('#wall .firing-label').allTextContents();
+        assert.ok(labels.includes('Cone 5-6')&&labels.includes('Cone 5–6'),'Cards retain original source dash notation');
+        await page.locator('#atlasFilterPanel').scrollIntoViewIfNeeded();
+        await page.screenshot({path:resolve(shellEvidence,`cone-filter-${width}-${theme}.png`)});
+      }
+    }
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Firing filter must not overflow');
+    const contrast=await page.evaluate(auditTextContrast);assert.deepEqual(contrast.failures,[],'Filtered text must retain the project 7:1 floor');
+    console.log(`PASS cone filter ${width}/${theme}: combined aliases, original card notation, distinct zero prefixes, qualified ranges, focus and contrast`);
+    await page.close();
+  }
   for(const route of ['index','reading'])for(const [width,height] of [[320,256],[375,667],[1440,900]]) {
     const page=await freshPage({viewport:{width,height}});
     await page.addInitScript(()=>sessionStorage.setItem('cathedral-construction-dismissed','yes'));

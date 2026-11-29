@@ -793,6 +793,13 @@ const coneLabel = (value) => {
   const raw = String(value ?? "Not specified").trim();
   return raw.replace(/^cone\s*/i, "") || "Not specified";
 };
+// Filter spelling only: retain zero prefixes, bounds and source qualifiers.
+// This does not expand ranges or infer equivalent firing/heatwork conditions.
+const coneFilterKey = (value) => {
+  const raw = String(value).trim();
+  const numeric = /^(?:cone\s+)?(\d+(?:½)?)(?:\s*[-–]\s*(\d+(?:½)?))?$/i.exec(raw);
+  return numeric ? numeric[1] + (numeric[2] ? `–${numeric[2]}` : "") : raw;
+};
 const atlasFocus = (value) =>
   /^\d+(?:\.\d+)?%\s+\d+(?:\.\d+)?%$/.test(String(value || ""))
     ? String(value)
@@ -901,7 +908,7 @@ function render() {
       (activeHue === "all" || huesFor(x).includes(activeHue)) &&
       Boolean(x.image) && ($("#photoFilter").checked || !x.visualReference) &&
       JSON.stringify(x).toLowerCase().includes(q) &&
-      (!$("#coneFilter").value || String(x.cone) === $("#coneFilter").value) &&
+      (!$("#coneFilter").value || coneFilterKey(x.cone) === $("#coneFilter").value) &&
       (!$("#sourceFilter").value ||
         (x.source || x.origin) === $("#sourceFilter").value),
   );
@@ -945,7 +952,7 @@ function render() {
   );
 }
 for (const [id, values] of [
-  ["coneFilter", collection.map((x) => String(x.cone))],
+  ["coneFilter", collection.map((x) => coneFilterKey(x.cone))],
   ["sourceFilter", collection.map((x) => x.source || x.origin)],
 ]) {
   const el = document.getElementById(id);

@@ -211,3 +211,10 @@ A controlled production font failure exposed clipped ligature words in the globa
 The vendored paths come from Google's material-design-icons repository, symbols/web/<name>/materialsymbolsrounded/<name>_24px.svg, retrieved 29 November 2026; the Apache 2.0 licence is retained in packages/ui/MATERIAL-SYMBOLS-LICENSE.txt. Source: https://github.com/google/material-design-icons. Google documents SVG distribution in https://developers.google.com/fonts/docs/material_symbols (updated 26 September 2024).
 
 Regression checks block Google Fonts requests on Home and Reading at 320, 375 and 1440 px in light, dark and high contrast. They check inline paths, absence of ligature text, fixed visible icon bounds, named working Settings controls and no horizontal overflow. This addresses the shell icon-loading defect; it does not establish resolution of the separate asynchronous content layout shifts.
+
+
+### Atlas firing-filter notation · 29 November 2026
+
+The existing native firing selector uses one comparison-key function for both option generation and record matching. Only exact integer/½ cone labels and ranges are canonicalised: an optional Cone prefix, surrounding spacing and hyphen/en-dash spelling. Endpoint strings retain leading zeroes and half-cone notation. Qualified labels, temperatures, open-ended ranges and unspecified values remain separate. No range-overlap matching, cone-number arithmetic or firing-compatibility inference is introduced. Record details and card firing labels keep their original source notation.
+
+Regression checks at 320, 375 and 1440 px in all three appearances compare actual record IDs for combined notation groups, separate 05/5 options, the qualified reconstruction entry, and a half-cone range. They also check keyboard focus, the native accessible label, original card notation, result counts, overflow and rendered text contrast. The existing native control and semantic Tailwind theme remain; no competing filter component or new palette is added.
