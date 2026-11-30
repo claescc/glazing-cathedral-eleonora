@@ -225,3 +225,13 @@ Regression checks at 320, 375 and 1440 px in all three appearances compare actua
 Surface favourites commit their in-memory state only after the existing localStorage write succeeds. A failed add or removal keeps the previous state, count and action label, exposes the existing React/Tailwind Notice error variant beside the action, and retains action focus for retry. Opening another record clears stale feedback. The same shared modal and Notice serve Atlas, Recipes and Notebook; no new palette, sizing override or competing error component is introduced.
 
 Regression checks cover 320, 375 and 1440 px in all appearances: repeated controlled write failures, retry, real navigation to Saved and reload persistence, then failed removal and recovery. They inspect the Notice's explicit shadow root for the 7:1 text floor; the ordinary document contrast audit still excludes unrequested shadow roots. Feedback/action geometry and a 48px retry target are checked after fonts settle. This is browser markup/state validation, not tested screen-reader speech or complete legal conformance.
+
+### Icon-only modal action · 30 November 2026 evening
+
+The shared React Button supports the `cnx-button-icon` treatment: its inline/block target and minimum inline size use `--ui-control-height`; padding is zero and the existing surface treatment supplies semantic theme colours. The static build renders the glaze-book Close action from this Button and the existing SVG Icon. Legacy fixed modal placement and accessible name remain. This replaces the font-dependent glyph and the observed 40px target width without creating a separate modal component.
+
+Atlas and Recipes regressions cover 320, 375 and 1440px in all appearances, missing Google Fonts, normal and 200% root text, actual target-edge activation, initial Close focus, Escape and return focus. The full modal migration remains outstanding.
+
+The legacy record-label adapter reserves the shared action width and inline-gap tokens at enlarged text sizes. Background page utilities yield while the custom glaze modal is open: Back to top is hidden and the floating construction label uses the shared Notice visibility-yield state. Each consumer observes the modal hidden attribute and restores normal scroll/footer rules on close.
+
+The detail-cell adapter pairs `.facts`/`.umf-grid` values and labels with `--ui-detail-surface` and `--ui-detail-ink`, supplied by the theme preset from its Material surface/on-surface roles. This corrects dark cell backgrounds retaining manuscript-brown text. Targeted contrast checks cover the actual rendered fact labels and values; the manuscript/gradient treatment remains legacy work.

@@ -17,6 +17,8 @@
   --ui-on-surface: var(--notice-card-foreground, #242934);
   --ui-font: inherit;
   --ui-control-height: 3rem;
+  --ui-detail-surface: var(--md-sys-color-surface-container-low);
+  --ui-detail-ink: var(--md-sys-color-on-surface);
   --ui-icon-size: 1.5rem;
   --ui-inline-gap: 0.5rem;
   --ui-page-navigation-padding: 0.65rem;

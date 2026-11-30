@@ -70,7 +70,7 @@ dialog.cnx-notice.cnx-card{position:fixed;inset:0}
 :root[data-theme] .reading-cover figcaption { background:var(--v2-canvas); color:var(--v2-ink); }
 
 /* A consumer can reserve the footer for its content while retaining modal access. */
-:host([floating][data-footer-visible]) .cnx-label-group { visibility:hidden; }
+:host([floating][data-footer-visible]) .cnx-label-group,:host([floating][data-modal-visible]) .cnx-label-group { visibility:hidden; }
 
 /* Choice rows and dialog actions share the same token as other touch controls. */
 .settings-dialog label { min-block-size:var(--ui-control-height); }
@@ -94,3 +94,12 @@ dialog.cnx-notice.cnx-card{position:fixed;inset:0}
  .atlas-navigation{grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--ui-compact-control-track,8rem)),1fr))}
  #atlasFilterPanel{grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--ui-compact-control-track,8rem)),1fr))}
 }
+
+/* Icon-only actions share the same minimum target across modal consumers. */
+.cnx-button-icon{display:inline-grid;place-items:center;inline-size:var(--ui-control-height);block-size:var(--ui-control-height);min-inline-size:var(--ui-control-height);padding:0;flex-shrink:0}
+/* Reserve the shared modal action and its gap when record labels reflow. */
+#modal #recordType{max-inline-size:calc(100% - var(--ui-control-height) - 5 * var(--ui-inline-gap))}
+
+/* Detail values and labels share their semantic surface pair in each preset. */
+#modal :is(.facts,.umf-grid)>span{background:var(--ui-detail-surface);color:var(--ui-detail-ink)}
+#modal :is(.facts,.umf-grid)>span small{color:var(--ui-detail-ink)}

@@ -9,6 +9,12 @@
   notice.addEventListener('notice-dismiss',()=>{try {sessionStorage.setItem(dismissalKey,'yes');} catch {}});
   document.body.append(notice);
   // Floating utilities yield to the closing navigation, without hiding the dialog.
+  const modal=document.querySelector('#modal');
+  if(modal){
+    const update=()=>notice.toggleAttribute('data-modal-visible',!modal.hidden);
+    new MutationObserver(update).observe(modal,{attributes:true,attributeFilter:['hidden']});
+    update();
+  }
   const footer=document.querySelector('.site-footer');
   if(footer) new IntersectionObserver(entries=>{
     notice.toggleAttribute('data-footer-visible',entries[0].isIntersecting);

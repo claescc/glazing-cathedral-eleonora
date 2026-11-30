@@ -7,12 +7,14 @@
   button.innerHTML = '<span aria-hidden="true">↑</span> Back to top';
   document.body.append(button);
   const footer = document.querySelector('.site-footer');
+  const modal = document.querySelector('#modal');
   const update = () => {
     const bounds = footer?.getBoundingClientRect();
     const footerVisible = bounds && bounds.top < innerHeight && bounds.bottom > 0;
-    button.hidden = window.scrollY < 400 || Boolean(footerVisible);
+    button.hidden = window.scrollY < 400 || Boolean(footerVisible) || Boolean(modal && !modal.hidden);
   };
   if (footer) new IntersectionObserver(update).observe(footer);
+  if (modal) new MutationObserver(update).observe(modal,{attributes:true,attributeFilter:['hidden']});
   window.addEventListener('resize', update);
   window.addEventListener('scroll', update, { passive: true });
   button.addEventListener('click', () => {

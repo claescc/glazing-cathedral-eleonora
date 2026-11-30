@@ -181,6 +181,44 @@ try{
     assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('eleonora-saved'))),[]);assert.deepEqual(errors,[]);
     console.log(`PASS saved recovery ${width}/${theme}: repeated write failures, shared alert contrast, focus, persisted retry and failed-removal recovery`);await page.close();
   }
+  // Shared icon action remains usable with missing fonts and enlarged text.
+  for(const route of ['atlas','recipes'])for(const width of [320,375,1440])for(const theme of ['light','dark','contrast']) {
+    const page=await freshPage({viewport:{width,height:width<500?667:900}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    await page.route('https://fonts.googleapis.com/**',r=>r.abort());await page.route('https://fonts.gstatic.com/**',r=>r.abort());
+    await page.addInitScript(theme=>{sessionStorage.setItem('cathedral-construction-dismissed','yes');localStorage.setItem('eleonora-appearance-v2',theme);},theme);
+    await page.goto(`${base}${route}.html`,{waitUntil:'domcontentloaded'});await page.reload({waitUntil:'domcontentloaded'});
+    const opener=page.locator(route==='atlas'?'#wall .tile':'#recipeRail [data-id]').first();await opener.waitFor();
+    for(const zoom of [100,200]) {
+      await page.evaluate(zoom=>document.documentElement.style.fontSize=`${zoom}%`,zoom);await opener.click();
+      const close=page.getByRole('button',{name:'Close glaze book',exact:true});await close.waitFor();
+      assert.equal(await close.getAttribute('data-ui-component'),'button');assert.ok(await close.locator('svg path').count()>0);
+      assert.equal((await close.textContent()).trim(),'');assert.equal(await close.evaluate(e=>e===document.activeElement),true);
+      const r=await close.boundingBox();assert.ok(r.width>=48&&r.height>=48,`${route}/${width}/${theme}/${zoom}: minimum Close target`);
+      assert.ok(r.x>=0&&r.y>=0&&r.x+r.width<=width&&r.y+r.height<=page.viewportSize().height);
+      assert.equal(await close.evaluate(e=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.left+2,r.top+r.height/2));}),true,'Target edge must hit Close');
+      const factsRoot=await page.locator('#facts').elementHandle();const factsContrast=await page.evaluate(auditTextContrast,factsRoot);assert.ok(factsContrast.tested>=4);assert.deepEqual(factsContrast.failures,[],'Fact labels and values meet 7:1');
+      const label=await page.locator('#recordType').boundingBox();assert.ok(label.x+label.width<=r.x||label.y>=r.y+r.height||label.y+label.height<=r.y,'Close must not cover the record label');
+      if(zoom===200)await page.screenshot({path:`${shellEvidence}/glaze-close-${route}-${width}-${theme}.png`});
+      await close.click({position:{x:2,y:r.height/2}});assert.equal(await page.locator('#modal').isHidden(),true);assert.equal(await opener.evaluate(e=>e===document.activeElement),true);
+      await opener.click();await page.keyboard.press('Escape');assert.equal(await page.locator('#modal').isHidden(),true);assert.equal(await opener.evaluate(e=>e===document.activeElement),true);
+    }
+    assert.deepEqual(errors,[]);console.log(`PASS shared glaze Close ${route}/${width}/${theme}: font failure, 48px target, 200% text, edge activation and return focus`);await page.close();
+  }
+  for(const route of ['atlas','recipes'])for(const theme of ['light','dark','contrast']) {
+    const page=await freshPage({viewport:{width:375,height:667}});
+    await page.addInitScript(theme=>{sessionStorage.setItem('cathedral-construction-seen','yes');localStorage.setItem('eleonora-appearance-v2',theme);},theme);
+    await page.goto(`${base}${route}.html`,{waitUntil:'domcontentloaded'});await page.reload({waitUntil:'domcontentloaded'});
+    const opener=page.locator(route==='atlas'?'#wall .tile':'#recipeRail [data-id]').nth(3);await opener.waitFor();await opener.scrollIntoViewIfNeeded();
+    const label=page.locator('#constructionNotice .cnx-label-group');await label.waitFor();assert.equal(await label.isVisible(),true);
+    await opener.click();await page.waitForFunction(()=>document.querySelector('.back-to-top').hidden);
+    assert.equal(await label.isVisible(),false);assert.equal(await page.locator('#constructionNotice').getAttribute('data-modal-visible'),'');
+    await page.screenshot({path:`${shellEvidence}/modal-utilities-${route}-${theme}.png`});
+    await page.keyboard.press('Escape');await label.waitFor({state:'visible'});
+    assert.equal(await page.locator('#constructionNotice').getAttribute('data-modal-visible'),null);
+    assert.equal(await opener.evaluate(e=>e===document.activeElement),true);
+    await page.waitForFunction(()=>document.querySelector('.back-to-top').hidden===(scrollY<400));
+    console.log(`PASS modal utility yielding ${route}/${theme}: no background overlay and state restored on close`);await page.close();
+  }
   for(const route of ['index','reading'])for(const [width,height] of [[320,256],[375,667],[1440,900]]) {
     const page=await freshPage({viewport:{width,height}});
     await page.addInitScript(()=>sessionStorage.setItem('cathedral-construction-dismissed','yes'));
