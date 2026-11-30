@@ -143,6 +143,44 @@ try{
     console.log(`PASS cone filter ${width}/${theme}: combined aliases, original card notation, distinct zero prefixes, qualified ranges, focus and contrast`);
     await page.close();
   }
+  for(const width of [320,375,1440])for(const theme of ['light','dark','contrast']) {
+    const page=await freshPage({viewport:{width,height:width<500?667:900}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    await page.addInitScript(theme=>{
+      sessionStorage.setItem('cathedral-construction-dismissed','yes');localStorage.setItem('eleonora-appearance-v2',theme);
+      window.failSavedWrite=true;const set=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(key,value){if(key==='eleonora-saved'&&window.failSavedWrite)throw new DOMException('Controlled saved write failure','QuotaExceededError');return set.call(this,key,value);};
+    },theme);
+    await page.goto(`${base}atlas.html`,{waitUntil:'domcontentloaded'});await page.reload({waitUntil:'domcontentloaded'});
+    const tile=page.locator('#wall .tile').first();await tile.waitFor();const id=await tile.getAttribute('data-id');await tile.click();
+    const save=page.locator('#saveButton'),feedback=page.locator('#saveFeedback'),alert=feedback.getByRole('alert');
+    for(let attempt=0;attempt<2;attempt++) {
+      await save.click();await alert.waitFor({state:'visible'});assert.match(await alert.textContent(),/could not save this change/i);
+      assert.equal(await save.textContent(),'Save in Eleonora’s Notebook');assert.equal(await page.locator('#savedCount').textContent(),'0');
+      assert.equal(await page.evaluate(()=>localStorage.getItem('eleonora-saved')),null,'Failed save must not persist or commit in-memory state');
+      assert.deepEqual(await page.evaluate(()=>saved),[],'Failed save retains the previous in-memory collection');
+      assert.equal(await save.evaluate(e=>e===document.activeElement),true,'Failure retains action focus');
+    }
+    assert.equal(await feedback.locator('cathedral-notice').getAttribute('data-ui-runtime'),'react-tailwind','Recovery consumes the shared React Notice');
+    const shadow=await feedback.locator('cathedral-notice').evaluateHandle(e=>e.shadowRoot);
+    const contrast=await page.evaluate(auditTextContrast,shadow);await shadow.dispose();assert.ok(contrast.tested>=2);assert.deepEqual(contrast.failures,[],'Visible shared error text must meet 7:1');
+    await page.waitForFunction(()=>document.fonts.status==='loaded');await save.scrollIntoViewIfNeeded();
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    const rect=await alert.boundingBox();assert.ok(rect.x>=0&&rect.x+rect.width<=width,'Shared error must fit the modal width');
+    const action=await save.boundingBox();assert.ok(action.width>=48&&action.height>=48&&action.y>=0&&action.y+action.height<=page.viewportSize().height,'Retry action remains visible with a 48px target');
+    assert.ok(rect.y>=0&&rect.y+rect.height<=page.viewportSize().height,'Failure feedback remains visible beside its action');
+    await page.screenshot({path:resolve(shellEvidence,`saved-recovery-${width}-${theme}.png`)});
+    await page.evaluate(()=>window.failSavedWrite=false);await save.click();assert.equal(await feedback.isVisible(),false);
+    assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('eleonora-saved'))),[id]);
+    await page.keyboard.press('Escape');await page.getByRole('link',{name:'Saved surfaces and recipes',exact:true}).click();await page.waitForURL('**/notebook.html');await page.reload({waitUntil:'domcontentloaded'});
+    const saved=page.locator(`#saved button[data-id="${id}"]`);await saved.waitFor();await saved.click();
+    await save.click();await alert.waitFor({state:'visible'});assert.equal(await page.locator('#savedCount').textContent(),'1');
+    assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('eleonora-saved'))),[id],'Failed removal retains the existing saved record');
+    assert.deepEqual(await page.evaluate(()=>saved),[id],'Failed removal retains the in-memory collection');
+    await page.evaluate(()=>window.failSavedWrite=false);await save.click();assert.equal(await feedback.isVisible(),false);assert.equal(await page.locator('#savedCount').textContent(),'0');
+    await page.keyboard.press('Escape');await page.reload({waitUntil:'domcontentloaded'});assert.equal(await page.locator('#saved button').count(),0);
+    assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('eleonora-saved'))),[]);assert.deepEqual(errors,[]);
+    console.log(`PASS saved recovery ${width}/${theme}: repeated write failures, shared alert contrast, focus, persisted retry and failed-removal recovery`);await page.close();
+  }
   for(const route of ['index','reading'])for(const [width,height] of [[320,256],[375,667],[1440,900]]) {
     const page=await freshPage({viewport:{width,height}});
     await page.addInitScript(()=>sessionStorage.setItem('cathedral-construction-dismissed','yes'));

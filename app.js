@@ -1709,6 +1709,7 @@ function openBook(x) {
   });
   const textWalker = document.createTreeWalker($("#modal .book"), NodeFilter.SHOW_TEXT);
   while (textWalker.nextNode()) textWalker.currentNode.textContent = RecipeWorkbench.metric(textWalker.currentNode.textContent);
+  $("#saveFeedback").hidden = true;
   updateSaveButton();
   $("#modal").hidden = false;
   document.body.style.overflow = "hidden";
@@ -1721,10 +1722,18 @@ function updateSaveButton() {
   $("#saveButton").classList.toggle("on", saved.includes(selected?.id));
 }
 $("#saveButton").onclick = () => {
-  saved = saved.includes(selected.id)
+  const nextSaved = saved.includes(selected.id)
     ? saved.filter((x) => x !== selected.id)
     : [...saved, selected.id];
-  localStorage.setItem("eleonora-saved", JSON.stringify(saved));
+  try {
+    localStorage.setItem("eleonora-saved", JSON.stringify(nextSaved));
+  } catch {
+    $("#saveFeedback").hidden = false;
+    $("#saveButton").scrollIntoView({block: "nearest"});
+    return;
+  }
+  saved = nextSaved;
+  $("#saveFeedback").hidden = true;
   updateSaveButton();
   renderSaved();
 };
