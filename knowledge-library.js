@@ -64,6 +64,16 @@
       <li><strong>Slice flat faces:</strong> faceting uses a wire or knife to remove flat strips. Carr distinguishes the effects of straight and wavy wires and points to her Faceted Jug project. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=40#source-library">Faceting, PDF page 40 →</a>.</li></ul>
       <p>Source: Hilda Carr, <cite>Carve Your Clay</cite>, Quarry Books, first published 2020, “Key Techniques”, “Midway Throwing” and “Faceting”, PDF pages 37 and 40. Original synthesis; both source pages visually checked 28 November 2026. Printed page numbers are not established for these supplied pages. These are technique overviews; the linked pages identify their corresponding projects. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=411#source-library">Publication details, PDF page 411 →</a>.</p>`;
     learning.append(sequence);
+    const removal = document.createElement('article');
+    removal.id = 'carving-body-or-slip';
+    removal.className = 'knowledge-paths';
+    removal.innerHTML = `<h3>Shape the clay body or reveal the colour beneath</h3>
+      <p>Carr’s next two technique overviews distinguish what the tool removes:</p>
+      <ul><li><strong>Fettling:</strong> trim the clay itself with a knife. Her example cuts faces into a curved form, changing its shape, and links to the Fettled Hanging Planter project. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=41#source-library">Fettling, PDF page 41 →</a>.</li>
+      <li><strong>Sgraffito:</strong> remove parts of a coloured-slip coating so the underlying clay becomes visible. Carr links this surface treatment to her Sgraffito Vase and Sgraffito Serving Plate projects. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=42#source-library">Sgraffito, PDF page 42 →</a>.</li></ul>
+      <p>Compare sgraffito with <a href="#carving-combing-and-inlay">the earlier slip-inlay note</a>: one reveals the body by removing slip; the other adds slip to cut channels. This distinction helps you choose the operation for the intended colour effect.</p>
+      <p>Source: Hilda Carr, <cite>Carve Your Clay</cite>, Quarry Books, first published 2020, “Key Techniques”, “Fettling” and “Sgraffito”, PDF pages 41–42; inlay comparison refers to PDF page 35 in the linked note. Original synthesis; pages 41–43 visually checked 30 November 2026. Printed page numbers are not established for these supplied pages. These are technique overviews, not complete project instructions. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=411#source-library">Publication details, PDF page 411 →</a>.</p>`;
+    learning.append(removal);
 
 
 
