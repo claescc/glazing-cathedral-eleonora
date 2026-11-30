@@ -7,6 +7,8 @@ mkdirSync(new URL('assets/design-system',root),{recursive:true});
 execFileSync('pnpm',['exec','tailwindcss','-i','src/notice.css','-o','../../assets/design-system/notice.css','--minify'],{cwd:new URL('.',import.meta.url),stdio:'inherit'});
 const styleVersion=createHash('sha256').update(readFileSync(new URL('assets/design-system/notice.css',root))).digest('hex').slice(0,12);
 const indexPath=new URL('index.html',root);
+// The component bridge embeds the stylesheet version; both adapters need fresh URLs.
+writeFileSync(indexPath,readFileSync(indexPath,'utf8').replace(/(src="(?:cathedral-notice\.js|assets\/design-system\/page-navigation\.js))[^"]*"/g,`$1?v=${styleVersion}"`));
 writeFileSync(indexPath,readFileSync(indexPath,'utf8').replace(/<link data-ui-styles[^>]*>/,`<link data-ui-styles rel="stylesheet" href="assets/design-system/notice.css?v=${styleVersion}">`));
 await build({entryPoints:[new URL('src/notices.tsx',import.meta.url).pathname],bundle:true,minify:true,format:'iife',target:'es2022',jsx:'automatic',define:{'process.env.NODE_ENV':'"production"',__UI_STYLE_VERSION__:JSON.stringify(styleVersion)},outfile:new URL('cathedral-notice.js',root).pathname,legalComments:'eof'});
 
