@@ -109,3 +109,6 @@ dialog.cnx-notice.cnx-card{position:fixed;inset:0}
 .cnx-media-card{display:flex;flex-wrap:wrap;gap:var(--ui-card-gap)}
 .cnx-media-card>:first-child{flex:0 1 var(--ui-card-media-inline-size);min-inline-size:0;max-inline-size:100%}
 .cnx-media-card>:last-child{flex:1 1 var(--ui-card-content-min-inline-size);min-inline-size:0;max-inline-size:100%}
+
+/* Selected filter ink/surface pairs change together, without an intermediate background fade. */
+.cnx-filter-action{transition-property:box-shadow}

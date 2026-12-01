@@ -33,7 +33,7 @@
     />
   <link rel="stylesheet" href="cathedral-media.css?v=20261012-uniform-area" />
   <link rel="stylesheet" href="v2.css?v=20261108-complete-source-pages" />
-  <link data-ui-styles rel="stylesheet" href="assets/design-system/notice.css?v=6fb7d52a0d4e">
+  <link data-ui-styles rel="stylesheet" href="assets/design-system/notice.css?v=d20e33ffa489">
 <link rel="stylesheet" href="arched-rooms.css?v=20261012-layout" />
   </head>
   <body data-page="masters">
@@ -96,7 +96,7 @@
         <div class="filters">
           <div class="atlas-search-row">
             <label class="search-field"><span class="material-symbols-rounded" aria-hidden="true">search</span><span class="sr-only">Search the glaze collection</span><input id="search" type="search" autocomplete="off" placeholder="Search glaze, colour, cone…"></label>
-            <div id="kindTabs" role="group" aria-label="Surface type"><button type="button" data-ui-component="button" class="min-h-control cursor-pointer font-inherit focus-visible:outline-solid focus-visible:outline-focus focus-visible:outline-offset-focus " data-kind="all" aria-pressed="true">All surfaces</button><button type="button" data-ui-component="button" class="min-h-control cursor-pointer font-inherit focus-visible:outline-solid focus-visible:outline-focus focus-visible:outline-offset-focus " data-kind="recipe" aria-pressed="false">Recipes</button><button type="button" data-ui-component="button" class="min-h-control cursor-pointer font-inherit focus-visible:outline-solid focus-visible:outline-focus focus-visible:outline-offset-focus " data-kind="family" aria-pressed="false">Historic</button></div>
+            <div id="kindTabs" role="group" aria-label="Surface type"><button type="button" data-ui-component="button" class="min-h-control cursor-pointer font-inherit focus-visible:outline-solid focus-visible:outline-focus focus-visible:outline-offset-focus cnx-filter-action" data-kind="all" aria-pressed="true">All surfaces</button><button type="button" data-ui-component="button" class="min-h-control cursor-pointer font-inherit focus-visible:outline-solid focus-visible:outline-focus focus-visible:outline-offset-focus cnx-filter-action" data-kind="recipe" aria-pressed="false">Recipes</button><button type="button" data-ui-component="button" class="min-h-control cursor-pointer font-inherit focus-visible:outline-solid focus-visible:outline-focus focus-visible:outline-offset-focus cnx-filter-action" data-kind="family" aria-pressed="false">Historic</button></div>
             <select id="kindFilter" hidden aria-label="Surface type"><option value="all">All surfaces</option><option value="recipe">Recipe surfaces</option><option value="family">Historic surfaces</option></select>
           </div>
           <div class="atlas-filter-panel" id="atlasFilterPanel">
@@ -737,7 +737,7 @@
             id="bookFilters"
             role="group"
             aria-label="Filter the source library"
-          ><button type="button" data-ui-component="button" class="min-h-control cursor-pointer font-inherit focus-visible:outline-solid focus-visible:outline-focus focus-visible:outline-offset-focus on" data-book-filter="all" aria-pressed="true">All</button><button type="button" data-ui-component="button" class="min-h-control cursor-pointer font-inherit focus-visible:outline-solid focus-visible:outline-focus focus-visible:outline-offset-focus " data-book-filter="indexed" aria-pressed="false">Deeply indexed</button><button type="button" data-ui-component="button" class="min-h-control cursor-pointer font-inherit focus-visible:outline-solid focus-visible:outline-focus focus-visible:outline-offset-focus " data-book-filter="practice" aria-pressed="false">Studio practice</button><button type="button" data-ui-component="button" class="min-h-control cursor-pointer font-inherit focus-visible:outline-solid focus-visible:outline-focus focus-visible:outline-offset-focus " data-book-filter="history" aria-pressed="false">History</button><button type="button" data-ui-component="button" class="min-h-control cursor-pointer font-inherit focus-visible:outline-solid focus-visible:outline-focus focus-visible:outline-offset-focus " data-book-filter="science" aria-pressed="false">Science</button></div>
+          ><button type="button" data-ui-component="button" class="min-h-control cursor-pointer font-inherit focus-visible:outline-solid focus-visible:outline-focus focus-visible:outline-offset-focus cnx-filter-action on" data-book-filter="all" aria-pressed="true">All</button><button type="button" data-ui-component="button" class="min-h-control cursor-pointer font-inherit focus-visible:outline-solid focus-visible:outline-focus focus-visible:outline-offset-focus cnx-filter-action" data-book-filter="indexed" aria-pressed="false">Deeply indexed</button><button type="button" data-ui-component="button" class="min-h-control cursor-pointer font-inherit focus-visible:outline-solid focus-visible:outline-focus focus-visible:outline-offset-focus cnx-filter-action" data-book-filter="practice" aria-pressed="false">Studio practice</button><button type="button" data-ui-component="button" class="min-h-control cursor-pointer font-inherit focus-visible:outline-solid focus-visible:outline-focus focus-visible:outline-offset-focus cnx-filter-action" data-book-filter="history" aria-pressed="false">History</button><button type="button" data-ui-component="button" class="min-h-control cursor-pointer font-inherit focus-visible:outline-solid focus-visible:outline-focus focus-visible:outline-offset-focus cnx-filter-action" data-book-filter="science" aria-pressed="false">Science</button></div>
         </div>
         <p class="result" aria-live="polite">
           <span id="bookResultCount"></span> sources on these shelves
@@ -814,10 +814,10 @@
     <script src="app.js?v=20261201-plan-recovery"></script>
     <script src="archive-gallery.js?v=20261108"></script>
     <script src="knowledge-library.js?v=20261201-glaze-visibility"></script>
-    <script src="assets/design-system/page-navigation.js?v=6fb7d52a0d4e"></script>
+    <script src="assets/design-system/page-navigation.js?v=d20e33ffa489"></script>
     <script src="source-library.js?v=20261201-card-reflow"></script>
   <script src="back-to-top.js?v=20261130-modal-aware"></script>
-    <script src="cathedral-notice.js?v=6fb7d52a0d4e"></script>
+    <script src="cathedral-notice.js?v=d20e33ffa489"></script>
     <script src="construction-notice.js?v=20261130-modal-aware"></script>
   </body>
 </html>

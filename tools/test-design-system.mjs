@@ -102,6 +102,7 @@ async function checkSharedFilters() {
       const box=await button.boundingBox();assert.ok(box.height>=48&&box.width>=48,`${room} target ${JSON.stringify(box)}`);
       await button.focus();await button.press('Enter');
       assert.equal(await button.getAttribute('aria-pressed'),'true');assert.equal(await group.locator('[aria-pressed="true"]').count(),1);
+      assert.deepEqual((await group.evaluate(auditTextContrast)).failures,[],'Filter state changes retain the text contrast floor immediately');
       assert.equal(await button.evaluate(e=>e===document.activeElement),true);
       if(room==='atlas') {
         const kind=await button.getAttribute('data-kind');
