@@ -235,3 +235,12 @@ Atlas and Recipes regressions cover 320, 375 and 1440px in all appearances, miss
 The legacy record-label adapter reserves the shared action width and inline-gap tokens at enlarged text sizes. Background page utilities yield while the custom glaze modal is open: Back to top is hidden and the floating construction label uses the shared Notice visibility-yield state. Each consumer observes the modal hidden attribute and restores normal scroll/footer rules on close.
 
 The detail-cell adapter pairs `.facts`/`.umf-grid` values and labels with `--ui-detail-surface` and `--ui-detail-ink`, supplied by the theme preset from its Material surface/on-surface roles. This corrects dark cell backgrounds retaining manuscript-brown text. Targeted contrast checks cover the actual rendered fact labels and values; the manuscript/gradient treatment remains legacy work.
+
+
+### Layer-plan write recovery · 1 December 2026
+
+Layer-plan add/remove actions use one persistence adapter: write the candidate collection first, then commit in-memory state and re-render. Errors retain the previous list and form values, clear stale save-success feedback and expose the existing shared React/Tailwind error Notice adjacent to the action. The Notice is mounted only on failure, rather than creating hidden React roots for every saved plan. A successful retry clears it. Removal failure keeps its action focused; successful removal focuses the next remaining action, or the visible page heading when empty.
+
+Regression cases cover 320/375/1440px in three appearances, controlled repeated write failures, successful retry/reload, failed removal, capacity preservation at 24 plans, focus and explicit Notice shadow-root text contrast. They do not establish browser-storage availability for every visitor or a cross-tab synchronization contract.
+
+The plan Save action is pre-rendered from the existing shared React Button and `cnx-button-surface` treatment during the normal build, correcting its measured 39.53px legacy height to the shared 48px minimum. Its ID, text and adapter-owned persistence behaviour remain.

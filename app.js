@@ -1092,10 +1092,31 @@ function updateLayerLab() {
 ["layerA", "layerB", "thicknessA", "thicknessB", "layerMethod"].forEach(
   (id) => ($("#" + id).onchange = updateLayerLab),
 );
+function persistLayerPlans(nextPlans, feedback, action) {
+  try {
+    localStorage.setItem("eleonora-layer-plans", JSON.stringify(nextPlans));
+  } catch {
+    if (!feedback.firstElementChild) {
+      const notice = document.createElement("cathedral-notice");
+      for (const [name, value] of Object.entries({kind: "error", presentation: "alert", heading: "Could not save", message: "Your browser could not save this change. Try again.", announce: ""})) notice.setAttribute(name, value);
+      feedback.append(notice);
+    }
+    feedback.hidden = false;
+    feedback.scrollIntoView({block: "nearest"});
+    action.scrollIntoView({block: "nearest"});
+    return false;
+  }
+  layerPlans = nextPlans;
+  feedback.hidden = true;
+  return true;
+}
+let layerSaveTimer;
 $("#saveLayerPlan").onclick = () => {
+  clearTimeout(layerSaveTimer);
+  $("#saveLayerPlan").textContent = "Save this test plan in the Notebook";
   const a = recipes.find((r) => r.id === $("#layerA").value),
     b = recipes.find((r) => r.id === $("#layerB").value);
-  layerPlans.unshift({
+  const plan = {
     id: String(Date.now()),
     a: a.id,
     b: b.id,
@@ -1106,12 +1127,11 @@ $("#saveLayerPlan").onclick = () => {
     method: $("#layerMethod").value,
     cone: a.cone,
     atmosphere: a.atmosphere,
-  });
-  layerPlans = layerPlans.slice(0, 24);
-  localStorage.setItem("eleonora-layer-plans", JSON.stringify(layerPlans));
+  };
+  if (!persistLayerPlans([plan, ...layerPlans].slice(0, 24), $("#layerPlanSaveFeedback"), $("#saveLayerPlan"))) return;
   renderLayerPlans();
   $("#saveLayerPlan").textContent = "Saved in Eleonora’s Notebook ✓";
-  setTimeout(
+  layerSaveTimer = setTimeout(
     () =>
       ($("#saveLayerPlan").textContent = "Save this test plan in the Notebook"),
     1800,
@@ -1814,18 +1834,19 @@ function renderSaved() {
 }
 function renderLayerPlans() {
   $("#layerPlans").innerHTML = layerPlans.length
-    ? `<h3>Layering test plans</h3><div class="plan-grid">${layerPlans.map((p) => `<article class="plan-card"><small>CONE ${p.cone} · ${p.method}</small><h4>${p.aName} → ${p.bName}</h4><p>${p.thicknessA} base layer · ${p.thicknessB} upper layer<br>${p.atmosphere}</p><button data-delete-plan="${p.id}">Remove plan</button></article>`).join("")}</div>`
+    ? `<h3>Layering test plans</h3><div class="plan-grid">${layerPlans.map((p) => `<article class="plan-card"><small>CONE ${p.cone} · ${p.method}</small><h4>${p.aName} → ${p.bName}</h4><p>${p.thicknessA} base layer · ${p.thicknessB} upper layer<br>${p.atmosphere}</p><div data-plan-feedback hidden></div><button data-delete-plan="${p.id}">Remove plan</button></article>`).join("")}</div>`
     : "";
   all("[data-delete-plan]").forEach(
     (b) =>
       (b.onclick = () => {
-        layerPlans = layerPlans.filter((p) => p.id !== b.dataset.deletePlan);
-        localStorage.setItem(
-          "eleonora-layer-plans",
-          JSON.stringify(layerPlans),
-        );
+        const index = all("[data-delete-plan]").indexOf(b);
+        const nextPlans = layerPlans.filter((p) => p.id !== b.dataset.deletePlan);
+        if (!persistLayerPlans(nextPlans, b.closest("article").querySelector("[data-plan-feedback]"), b)) return;
         renderLayerPlans();
-        renderSaved();
+        const actions = all("[data-delete-plan]");
+        const target = actions[Math.min(index, actions.length - 1)] || $(".room-frontispiece h1") || $("#notebookTitle");
+        if (!actions.length) target.tabIndex = -1;
+        target.focus();
       }),
   );
   renderSaved();

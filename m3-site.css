@@ -999,7 +999,7 @@ h3 { font-size: 1.125rem; line-height: 1.35; }
 :is(.lab-controls,.lab-visual,.diagnostic > div) { padding: .85rem; }
 .lab-controls label { margin-bottom: .65rem; }
 :is(.compatibility,.not-prediction,.source,.status,.missing-fields) { padding: .65rem; margin-block: .65rem; border-radius: 6px; }
-:is(.lab-save,.save-button,#atlasMore,#recipeMore,#sourceMore) { min-height: 36px; padding: .4rem .7rem; border-radius: 6px; font-size: .9375rem; }
+:is(.lab-save,.save-button,#atlasMore,#recipeMore,#sourceMore):not([data-ui-component="button"]) { min-height: 36px; padding: .4rem .7rem; border-radius: 6px; font-size: .9375rem; }
 :is(.lab-shell,.diagnostic,.lab-pair,.chosen-glazes,.test-matrix) { gap: .75rem; }
 .test-cell { padding: .5rem; border-radius: 4px; }
 :is(.six .visual-card,.six .defect-card,.four .material-card) { padding: 0 0 .75rem; }
@@ -1079,7 +1079,7 @@ h3 { font-size: 1.125rem; line-height: 1.35; }
 @media (pointer: coarse) {
   #bookFilters button, .shelf-actions :is(a,button), .task-navigation a, .section-jumps a,
   #sourceReader :is(button,input):not([data-ui-component]):not(.cnx-page-navigation-input), #modal :is(button,input,select),
-  .lab-save,.save-button,#sourceMore,.library-shortcuts a { min-height: 44px; }
+  .lab-save:not([data-ui-component="button"]),.save-button,#sourceMore,.library-shortcuts a { min-height: 44px; }
 }
 
 #lessons .lesson > span { padding: 0; white-space: nowrap; font-size: .875rem; }

@@ -219,6 +219,44 @@ try{
     await page.waitForFunction(()=>document.querySelector('.back-to-top').hidden===(scrollY<400));
     console.log(`PASS modal utility yielding ${route}/${theme}: no background overlay and state restored on close`);await page.close();
   }
+  for(const width of [320,375,1440])for(const theme of ['light','dark','contrast']) {
+    const page=await freshPage({viewport:{width,height:width<500?667:900}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    const initialCount=width===320&&theme==='light'?24:1;
+    await page.addInitScript(({theme,initialCount})=>{
+      sessionStorage.setItem('cathedral-construction-dismissed','yes');localStorage.setItem('eleonora-appearance-v2',theme);
+      if(!sessionStorage.getItem('ux-plan-seeded')){localStorage.setItem('eleonora-layer-plans',JSON.stringify(Array.from({length:initialCount},(_,i)=>({id:`seed-${i}`,a:'seed-a',b:'seed-b',aName:'Existing test A',bName:'Existing test B',thicknessA:'Medium',thicknessB:'Thin',method:'Dip',cone:'6',atmosphere:'Oxidation'}))));sessionStorage.setItem('ux-plan-seeded','yes');}
+      window.failPlanWrite=true;const set=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key==='eleonora-layer-plans'&&window.failPlanWrite)throw new DOMException('Controlled plan write failure','QuotaExceededError');return set.call(this,key,value);};
+    },{theme,initialCount});
+    await page.goto(`${base}layering.html`,{waitUntil:'domcontentloaded'});await page.reload({waitUntil:'domcontentloaded'});
+    const save=page.locator('#saveLayerPlan'),feedback=page.locator('#layerPlanSaveFeedback');await save.waitFor();
+    assert.equal(await save.getAttribute('data-ui-component'),'button');const saveSize=await save.boundingBox();assert.ok(saveSize.width>=48&&saveSize.height>=48,'Shared plan Save touch target');
+    const original=await page.evaluate(()=>JSON.parse(localStorage.getItem('eleonora-layer-plans')));
+    const form=await page.locator('#layerA,#layerB,#thicknessA,#thicknessB,#layerMethod').evaluateAll(es=>es.map(e=>e.value));
+    for(let i=0;i<2;i++){
+      await save.click();await feedback.getByRole('alert').waitFor();
+      assert.deepEqual(await page.evaluate(()=>layerPlans),original);assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('eleonora-layer-plans'))),original);
+      assert.equal(await save.textContent(),'Save this test plan in the Notebook');assert.equal(await save.evaluate(e=>e===document.activeElement),true);
+      assert.deepEqual(await page.locator('#layerA,#layerB,#thicknessA,#thicknessB,#layerMethod').evaluateAll(es=>es.map(e=>e.value)),form);
+    }
+    const errorRoot=await feedback.locator('cathedral-notice').evaluateHandle(e=>e.shadowRoot);const contrast=await page.evaluate(auditTextContrast,errorRoot);assert.ok(contrast.tested>=2);assert.deepEqual(contrast.failures,[]);
+    for(const element of [save,feedback]){const r=await element.boundingBox();assert.ok(r.x>=0&&r.y>=0&&r.x+r.width<=width&&r.y+r.height<=page.viewportSize().height);}
+    await page.screenshot({path:`${shellEvidence}/plan-save-${width}-${theme}.png`});
+    await page.evaluate(()=>window.failPlanWrite=false);await save.click();assert.equal(await feedback.isVisible(),false);
+    const persisted=await page.evaluate(()=>JSON.parse(localStorage.getItem('eleonora-layer-plans')));assert.equal(persisted.length,Math.min(initialCount+1,24));assert.deepEqual(persisted.slice(1),original.slice(0,23));
+    // A subsequent failed attempt must not retain the previous success label.
+    await page.evaluate(()=>window.failPlanWrite=true);await save.click();assert.equal(await save.textContent(),'Save this test plan in the Notebook');assert.deepEqual(await page.evaluate(()=>layerPlans),persisted);
+    await page.locator('.threshold .appbar-utility[href="notebook.html"]').click();await page.waitForURL('**/notebook.html');await page.reload({waitUntil:'domcontentloaded'});
+    const remove=page.locator('[data-delete-plan]').first(),card=remove.locator('..'),removeFeedback=card.locator('[data-plan-feedback]');await remove.waitFor();
+    const removeSize=await remove.boundingBox();assert.ok(removeSize.width>=48&&removeSize.height>=48,'Remove plan touch target');
+    await remove.click();await removeFeedback.getByRole('alert').waitFor();assert.equal(await remove.evaluate(e=>e===document.activeElement),true);
+    assert.deepEqual(await page.evaluate(()=>layerPlans),persisted);assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('eleonora-layer-plans'))),persisted);assert.equal(await page.locator('[data-delete-plan]').count(),persisted.length);
+    const removeRoot=await removeFeedback.locator('cathedral-notice').evaluateHandle(e=>e.shadowRoot);assert.deepEqual((await page.evaluate(auditTextContrast,removeRoot)).failures,[]);
+    await page.screenshot({path:`${shellEvidence}/plan-remove-${width}-${theme}.png`});
+    await page.evaluate(()=>window.failPlanWrite=false);await remove.click();assert.deepEqual(await page.evaluate(()=>layerPlans),persisted.slice(1));assert.equal(await page.locator('[data-delete-plan]').first().evaluate(e=>e===document.activeElement),true);
+    if(initialCount===1){await page.locator('[data-delete-plan]').click();assert.equal(await page.locator('.room-frontispiece h1').evaluate(e=>e===document.activeElement),true);}
+    await page.reload({waitUntil:'domcontentloaded'});assert.equal(await page.locator('[data-delete-plan]').count(),initialCount===1?0:23);assert.deepEqual(errors,[]);
+    console.log(`PASS layer-plan recovery ${width}/${theme}: retained storage/form/state, retry, capacity, removal and focus`);await page.close();
+  }
   for(const route of ['index','reading'])for(const [width,height] of [[320,256],[375,667],[1440,900]]) {
     const page=await freshPage({viewport:{width,height}});
     await page.addInitScript(()=>sessionStorage.setItem('cathedral-construction-dismissed','yes'));
