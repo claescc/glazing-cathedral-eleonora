@@ -87,7 +87,68 @@ async function showFooter(page,footer) {
     return rect.top<innerHeight&&rect.bottom>0&&document.querySelector('.back-to-top')?.hidden;
   });
 }
+async function checkSharedFilters() {
+  for(const width of [320,375,700,1024,1440]) for(const theme of ['light','dark','contrast']) for(const room of ['atlas','reading']) {
+    if((width===700||width===1024)&&room==='atlas')continue;
+    const page=await freshPage({viewport:{width,height:667},hasTouch:width===375,isMobile:width===375});
+    await page.addInitScript(theme=>{localStorage.setItem('eleonora-appearance-v2',theme);sessionStorage.setItem('cathedral-construction-dismissed','yes');},theme);
+    await page.goto(`${base}${room}.html`,{waitUntil:'domcontentloaded'});await page.reload({waitUntil:'domcontentloaded'});
+    if(room==='reading')await page.waitForFunction(()=>/\d/.test(document.querySelector('#sourceCount')?.textContent||''));
+    await page.evaluate(()=>document.fonts.ready);
+    const group=page.locator(room==='atlas'?'#kindTabs':'#bookFilters');
+    for(const button of await group.locator('button').all()) {
+      assert.equal(await button.getAttribute('data-ui-component'),'button');
+      await button.scrollIntoViewIfNeeded();
+      const box=await button.boundingBox();assert.ok(box.height>=48&&box.width>=48,`${room} target ${JSON.stringify(box)}`);
+      await button.focus();await button.press('Enter');
+      assert.equal(await button.getAttribute('aria-pressed'),'true');assert.equal(await group.locator('[aria-pressed="true"]').count(),1);
+      assert.equal(await button.evaluate(e=>e===document.activeElement),true);
+      if(room==='atlas') {
+        const kind=await button.getAttribute('data-kind');
+        const actual=await page.locator('#wall [data-id]').first().getAttribute('data-id');
+        assert.ok(actual,'Atlas filtering retains actual records');
+        if(kind!=='all')assert.equal(await page.evaluate(id=>collection.find(x=>x.id===id).kind,actual),kind);
+        assert.ok(await page.locator('#wall [data-id]').evaluateAll((nodes,kind)=>nodes.every(n=>collection.find(x=>x.id===n.dataset.id).kind===kind||kind==='all'),kind));
+      }
+    }
+    if(room==='reading') {
+      await page.locator('#bookSearch').fill('Carve Your Clay');
+      for(const [filter,count] of [['all',1],['practice',1],['indexed',0],['history',0],['science',0]]) {
+        const button=group.locator(`[data-book-filter="${filter}"]`);await button.focus();await button.press('Space');
+        await page.waitForFunction(count=>Number(document.querySelector('#bookResultCount').textContent)===count,count);
+        assert.equal(await page.locator('#shelves .reading-shelf-book').count(),count);
+        if(count)assert.match(await page.locator('#shelves h3').innerText(),/Carve Your Clay/);
+        assert.equal(await button.getAttribute('aria-pressed'),'true');
+      }
+      await page.locator('#bookSearch').fill('');await group.locator('[data-book-filter="all"]').click();
+    }
+    await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+    for(const button of await group.locator('button').all()) {
+      const box=await button.boundingBox();assert.ok(box.height>=96,'Token-owned target grows with text');
+      assert.equal(await button.evaluate(e=>e.scrollWidth<=e.clientWidth+1),true,'Filter label fits');
+    }
+    if(room==='reading') {
+      const cards=await page.locator('#shelves article').evaluateAll(cards=>cards.map(card=>{
+        const box=card.getBoundingClientRect(),style=getComputedStyle(card),title=card.querySelector('h3').getBoundingClientRect();
+        const available=card.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
+        const minimum=Math.min(8*parseFloat(getComputedStyle(document.documentElement).fontSize),available);
+        return {titleFits:title.width>=minimum-1,actionsFit:[...card.querySelectorAll('.shelf-actions button')].every(button=>{const r=button.getBoundingClientRect();return r.left>=box.left&&r.right<=box.right+1;})};
+      }));
+      assert.ok(cards.length>0&&cards.every(card=>card.titleFits&&card.actionsFit),'Enlarged shelf titles retain space and actions remain inside every card');
+      const columns=await page.locator('#shelves').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length);
+      assert.equal(columns,width===1440?2:1,'Shelf columns respond to enlarged text');
+    }
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'Enlarged text has no horizontal page overflow');
+    await page.evaluate(()=>document.documentElement.style.fontSize='');
+    await page.waitForTimeout(300);
+    const contrast=await group.evaluate(auditTextContrast);assert.deepEqual(contrast.failures,[]);
+    if(width===375)await page.screenshot({path:`${root}/.audit-artifacts/shared-filters-${room}-${theme}.png`});
+    console.log(`PASS shared filters ${room}/${width}/${theme}: 48px, keyboard, actual results, 200% text and 7:1 sampled text`);
+    await page.close();
+  }
+}
 try{
+  await checkSharedFilters();
   const shellEvidence=resolve(root,'.audit-artifacts');await mkdir(shellEvidence,{recursive:true});
   // A failed icon-font download must not replace navigation with clipped ligatures.
   for(const route of ['index','reading'])for(const width of [320,375,1440])for(const theme of ['light','dark','contrast']) {

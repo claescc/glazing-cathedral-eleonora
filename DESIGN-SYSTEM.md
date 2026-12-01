@@ -244,3 +244,11 @@ Layer-plan add/remove actions use one persistence adapter: write the candidate c
 Regression cases cover 320/375/1440px in three appearances, controlled repeated write failures, successful retry/reload, failed removal, capacity preservation at 24 plans, focus and explicit Notice shadow-root text contrast. They do not establish browser-storage availability for every visitor or a cross-tab synchronization contract.
 
 The plan Save action is pre-rendered from the existing shared React Button and `cnx-button-surface` treatment during the normal build, correcting its measured 39.53px legacy height to the shared 48px minimum. Its ID, text and adapter-owned persistence behaviour remain.
+
+### Shared catalogue filter actions · 1 December 2026
+
+Atlas surface-type and Reading shelf-filter actions are pre-rendered from the existing React/Tailwind Button during the normal build. The synchronous catalogue adapters retain their data attributes, pressed state, keyboard behaviour and result filtering. The shared `--ui-control-height` token owns the 48px minimum and scales with root text size; legacy pointer-specific height rules exclude these shared controls. Existing group labels, paint and selected indicators remain.
+
+Reading's search column is capped at half the available toolbar width. At 200% root text size on desktop, it previously consumed almost all the toolbar, leaving filter labels wider than their buttons. The existing compact single-column breakpoint remains. Regression cases cover both routes at 320/375/1440px in three appearances, including touch emulation at 375px, keyboard activation, actual filtered records, retained focus, enlarged text, overflow and sampled solid-surface text contrast. These checks are scoped component checks, not a complete accessibility conformance assessment.
+
+The shelf consumes shared `cnx-content-grid` and `cnx-media-card` CSS layout primitives from the Tailwind package. Their minimum column, media and text widths and gap come from injectable theme tokens. The grid uses available width and rem-based minimums; media/content slots wrap instead of squeezing titles beside the cover. Legacy shelf styles retain paint and typography but no longer own a competing two-column card layout. This is a layout primitive migration, not a complete React catalogue-card migration.

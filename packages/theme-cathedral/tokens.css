@@ -17,6 +17,10 @@
   --ui-on-surface: var(--notice-card-foreground, #242934);
   --ui-font: inherit;
   --ui-control-height: 3rem;
+  --ui-card-min-inline-size: 17.5rem;
+  --ui-card-media-inline-size: 6.25rem;
+  --ui-card-content-min-inline-size: 8rem;
+  --ui-card-gap: 1rem;
   --ui-detail-surface: var(--md-sys-color-surface-container-low);
   --ui-detail-ink: var(--md-sys-color-on-surface);
   --ui-icon-size: 1.5rem;

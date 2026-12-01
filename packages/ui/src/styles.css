@@ -103,3 +103,9 @@ dialog.cnx-notice.cnx-card{position:fixed;inset:0}
 /* Detail values and labels share their semantic surface pair in each preset. */
 #modal :is(.facts,.umf-grid)>span{background:var(--ui-detail-surface);color:var(--ui-detail-ink)}
 #modal :is(.facts,.umf-grid)>span small{color:var(--ui-detail-ink)}
+
+/* Content grids and media cards reflow with available space and enlarged text. */
+:root .cnx-content-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--ui-card-min-inline-size)),1fr))}
+.cnx-media-card{display:flex;flex-wrap:wrap;gap:var(--ui-card-gap)}
+.cnx-media-card>:first-child{flex:0 1 var(--ui-card-media-inline-size);min-inline-size:0;max-inline-size:100%}
+.cnx-media-card>:last-child{flex:1 1 var(--ui-card-content-min-inline-size);min-inline-size:0;max-inline-size:100%}

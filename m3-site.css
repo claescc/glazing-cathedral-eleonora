@@ -181,7 +181,8 @@ button[aria-pressed="true"], #kindTabs button[aria-pressed="true"], #viewTabs bu
 #atlasFilterPanel > * { min-width: 0; }
 #atlasFilterPanel .atlas-control-label { margin: .8rem 0 0; font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-secondary); }
 #kindTabs { gap: .4rem; }
-#kindTabs button { min-height: 44px; padding: .45rem .85rem; border: 0; background: var(--surface-soft); color: var(--text); }
+#kindTabs button:not([data-ui-component="button"]) { min-height: 44px; }
+#kindTabs button { padding: .45rem .85rem; border: 0; background: var(--surface-soft); color: var(--text); }
 #kindTabs button[aria-pressed="true"] { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
 #hues { display: grid; grid-template-columns: repeat(auto-fit, minmax(86px, 1fr)); gap: .65rem .35rem; max-width: 60rem; }
 #hues button { display: flex; flex-direction: column; justify-content: flex-start; gap: .5rem; min-height: 64px; min-width: 0; padding: .4rem .15rem; border: 0; border-radius: var(--radius-small); background: transparent; color: var(--text); font-size: 1rem; line-height: 1.35; text-align: center; }
@@ -805,7 +806,8 @@ body[data-page="atlas"] .atlas-navigation small { display: none; }
 .atlas-search-row { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
 #atlas .search-field { flex: 1 1 20rem; max-width: 36rem; min-height: 44px; padding: .35rem .75rem; border-radius: var(--radius-small); }
 #kindTabs { display: flex; flex-wrap: wrap; gap: .65rem; }
-#kindTabs button { min-height: 40px; padding: .25rem .1rem; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; color: var(--text-secondary); font-size: .875rem; }
+#kindTabs button:not([data-ui-component="button"]) { min-height: 40px; }
+#kindTabs button { padding: .25rem .1rem; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; color: var(--text-secondary); font-size: .875rem; }
 #kindTabs button[aria-pressed="true"] { border-bottom-color: var(--md-sys-color-primary); background: transparent; color: var(--text); font-weight: 700; }
 #atlasFilterPanel { grid-template-columns: minmax(0, 1fr) minmax(14rem, 20rem); align-items: start; gap: .75rem 1.5rem; }
 #atlasFilterPanel .atlas-control-label { margin: 0 0 .4rem; font-size: .75rem; }
@@ -849,7 +851,7 @@ body[data-page="atlas"] .atlas-navigation small { display: none; }
   .atlas-sort { margin-left: 0; }
   #viewTabs { margin-left: auto; }
 }
-@media (pointer: coarse) { #hues button, #kindTabs button, #viewTabs button { min-height: 44px; } }
+@media (pointer: coarse) { #hues button, #kindTabs button:not([data-ui-component="button"]), #viewTabs button { min-height: 44px; } }
 @media (forced-colors: active) { #hues button[aria-pressed="true"], #kindTabs button[aria-pressed="true"], #viewTabs button[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px; } }
 
 #atlas .search-field input { min-height: 36px; }
@@ -915,9 +917,10 @@ h3 { font-size: 1.125rem; line-height: 1.35; }
 .source-controls { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, .9fr); gap: .75rem; align-items: end; }
 .source-controls .search-field { align-self: end; }
 #sourceScope { border: 1px solid var(--outline-soft); border-radius: 6px; background: var(--surface-soft); }
-.reading-tools { grid-template-columns: minmax(16rem, 32rem) minmax(0, 1fr); align-items: center; gap: .75rem; margin-block: .85rem; }
+.reading-tools { grid-template-columns: minmax(0, min(32rem, 50%)) minmax(0, 1fr); align-items: center; gap: .75rem; margin-block: .85rem; }
 #bookFilters { gap: .35rem; }
-#bookFilters button { --tag-colour: var(--story-accent); min-height: 34px; padding: .3rem .6rem; border: 1px solid transparent; border-left: 3px solid var(--tag-colour); border-radius: 4px 10px 10px 4px; background: color-mix(in srgb, var(--tag-colour) 12%, var(--surface)); color: var(--text); font-size: .875rem; }
+#bookFilters button:not([data-ui-component="button"]) { min-height: 34px; }
+#bookFilters button { --tag-colour: var(--story-accent); padding: .3rem .6rem; border: 1px solid transparent; border-left: 3px solid var(--tag-colour); border-radius: 4px 10px 10px 4px; background: color-mix(in srgb, var(--tag-colour) 12%, var(--surface)); color: var(--text); font-size: .875rem; }
 #bookFilters button:nth-child(3) { --tag-colour: #996445; }
 #bookFilters button:nth-child(4) { --tag-colour: #705273; }
 #bookFilters button:nth-child(5) { --tag-colour: #416d85; }
@@ -1077,7 +1080,7 @@ h3 { font-size: 1.125rem; line-height: 1.35; }
   .task-navigation span { max-width: 22ch; }
 }
 @media (pointer: coarse) {
-  #bookFilters button, .shelf-actions :is(a,button), .task-navigation a, .section-jumps a,
+  #bookFilters button:not([data-ui-component="button"]), .shelf-actions :is(a,button), .task-navigation a, .section-jumps a,
   #sourceReader :is(button,input):not([data-ui-component]):not(.cnx-page-navigation-input), #modal :is(button,input,select),
   .lab-save:not([data-ui-component="button"]),.save-button,#sourceMore,.library-shortcuts a { min-height: 44px; }
 }
