@@ -74,6 +74,16 @@
       <p>Compare sgraffito with <a href="#carving-combing-and-inlay">the earlier slip-inlay note</a>: one reveals the body by removing slip; the other adds slip to cut channels. This distinction helps you choose the operation for the intended colour effect.</p>
       <p>Source: Hilda Carr, <cite>Carve Your Clay</cite>, Quarry Books, first published 2020, “Key Techniques”, “Fettling” and “Sgraffito”, PDF pages 41–42; inlay comparison refers to PDF page 35 in the linked note. Original synthesis; pages 41–43 visually checked 30 November 2026. Printed page numbers are not established for these supplied pages. These are technique overviews, not complete project instructions. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=411#source-library">Publication details, PDF page 411 →</a>.</p>`;
     learning.append(removal);
+    const glazing = document.createElement('article');
+    glazing.id = 'carving-glaze-visibility';
+    glazing.className = 'knowledge-paths';
+    glazing.innerHTML = `<h3>Choose a glaze by what it reveals</h3>
+      <p>Carr treats glazing as a way to support the carving. Her notes and sample captions distinguish these effects:</p>
+      <ul><li><strong>Slip colour:</strong> Carr suggests transparent glaze over sgraffito or inlay. Her sample caption identifies a matt transparent coating over coloured slip: a source example of a matt finish with visible slip colour. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=47#source-library">Slip-colour example, PDF page 47 →</a>.</li>
+      <li><strong>Raised detail:</strong> the white example is identified as translucent and matt, with glaze breaking over the relief. Carr also proposes pooling in recesses as another way to emphasise texture. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=46#source-library">Relief example, PDF page 46 →</a> · <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=44#source-library">Glazing notes, PDF page 44 →</a>.</li>
+      <li><strong>Body and lower layers:</strong> one caption identifies iron flecks visible through white glaze; another identifies copper slip and translucent white glaze over speckled black clay. These are attributed examples, not glaze formulas. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=48#source-library">Body-fleck example, PDF page 48 →</a> · <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=49#source-library">Layered example, PDF page 49 →</a>.</li></ul>
+      <p>Source: Hilda Carr, <cite>Carve Your Clay</cite>, Quarry Books, first published 2020, “Notes on Glazing” and sample captions, PDF pages 44 and 46–49. Original synthesis; source pages visually checked 1 December 2026. Material and finish descriptions come from Carr’s text and captions. Printed page numbers are not established for these supplied pages. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=411#source-library">Publication details, PDF page 411 →</a>.</p>`;
+    learning.append(glazing);
 
 
 

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30",
+  "updated": "2026-12-01",
   "scope": "Incremental teaching integration; does not certify complete library coverage",
   "entries": [
     {
@@ -39,6 +39,12 @@
         41,
         42,
         43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
         411
       ],
       "printedPage": null,
@@ -46,7 +52,7 @@
       "method": "Original PDF page rendered with Poppler and visually read; extracted text used only for discovery",
       "topic": "Technique-dependent carving stage and visible signs of wet, dry and suitable clay",
       "destination": "learn.html#carving-clay-readiness",
-      "nextReview": "Continue with Notes on Glazing from PDF page 44 onward; revisit deferred overviews during the corresponding project reviews. Review and indexing do not establish full teaching integration.",
+      "nextReview": "Continue the remaining glazing-example captions from PDF page 50. Revisit deferred overviews during corresponding project reviews; indexing and visual review do not establish full teaching integration.",
       "updates": [
         {
           "date": "2026-11-21",
@@ -145,6 +151,26 @@
           ],
           "addition": "Fettling changes the clay form; sgraffito reveals the body beneath coloured slip, contrasted with the previously integrated inlay sequence.",
           "destination": "learn.html#carving-body-or-slip"
+        },
+        {
+          "date": "2026-12-01",
+          "pdfPages": [
+            44,
+            46,
+            47,
+            48,
+            49
+          ],
+          "contextReviewedPdfPages": [
+            44,
+            45,
+            46,
+            47,
+            48,
+            49
+          ],
+          "addition": "Glaze selection for carving: matt transparency over coloured slip, breaking over raised relief, and caption-attributed body/layer examples.",
+          "destination": "learn.html#carving-glaze-visibility"
         }
       ],
       "publicationDetails": {
@@ -184,12 +210,19 @@
           ],
           "status": "Visually reviewed; no new teaching addition",
           "reason": "Sharp-angle shaping and marbled-surface carving retained for project-level review; coloured casting-slip layers overlap the existing forming-method lesson."
+        },
+        {
+          "pdfPages": [
+            45
+          ],
+          "status": "Visually reviewed; not converted into general firing guidance",
+          "reason": "Carr reports firing conditions for her projects. This note focuses on glaze visibility and does not generalise those conditions to other clay/glaze systems."
         }
       ]
     }
   ],
   "inventoryCheck": {
-    "date": "2026-11-30",
+    "date": "2026-12-01",
     "scope": "Recursive .pdf filenames against exact catalogue relative paths; this is not a full byte/hash or semantic-coverage audit",
     "recursivePdfFiles": 110,
     "notMatchedByExactCatalogueFilename": [
