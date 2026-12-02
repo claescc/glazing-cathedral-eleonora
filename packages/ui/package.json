@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./styles": "./src/styles.css"
+    "./styles": "./src/styles.css",
+    "./floating-utilities": "./src/floating-utilities.ts"
   },
   "peerDependencies": {
     "react": "^19.0.0",

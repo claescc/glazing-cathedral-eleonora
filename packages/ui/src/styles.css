@@ -70,7 +70,7 @@ dialog.cnx-notice.cnx-card{position:fixed;inset:0}
 :root[data-theme] .reading-cover figcaption { background:var(--v2-canvas); color:var(--v2-ink); }
 
 /* A consumer can reserve the footer for its content while retaining modal access. */
-:host([floating][data-footer-visible]) .cnx-label-group,:host([floating][data-modal-visible]) .cnx-label-group { visibility:hidden; }
+:host([floating][data-content-overlap]) .cnx-label-group,:host([floating][data-footer-visible]) .cnx-label-group,:host([floating][data-modal-visible]) .cnx-label-group { visibility:hidden; }
 
 /* Choice rows and dialog actions share the same token as other touch controls. */
 .settings-dialog label { min-block-size:var(--ui-control-height); }

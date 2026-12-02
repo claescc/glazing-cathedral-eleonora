@@ -12,6 +12,10 @@ writeFileSync(indexPath,readFileSync(indexPath,'utf8').replace(/(src="(?:cathedr
 writeFileSync(indexPath,readFileSync(indexPath,'utf8').replace(/<link data-ui-styles[^>]*>/,`<link data-ui-styles rel="stylesheet" href="assets/design-system/notice.css?v=${styleVersion}">`));
 await build({entryPoints:[new URL('src/notices.tsx',import.meta.url).pathname],bundle:true,minify:true,format:'iife',target:'es2022',jsx:'automatic',define:{'process.env.NODE_ENV':'"production"',__UI_STYLE_VERSION__:JSON.stringify(styleVersion)},outfile:new URL('cathedral-notice.js',root).pathname,legalComments:'eof'});
 
+await build({entryPoints:[new URL('src/floating-utilities.ts',import.meta.url).pathname],bundle:true,minify:true,format:'iife',target:'es2022',outfile:new URL('assets/design-system/floating-utilities.js',root).pathname});
+const floatingVersion=createHash('sha256').update(readFileSync(new URL('assets/design-system/floating-utilities.js',root))).digest('hex').slice(0,12);
+writeFileSync(indexPath,readFileSync(indexPath,'utf8').replace(/(src="assets\/design-system\/floating-utilities\.js)[^"]*"/g,`$1?v=${floatingVersion}"`));
+
 // Pre-render shared React controls for the existing synchronous reader.
 const template=new URL('page-navigation-template.cjs',root);
 try {

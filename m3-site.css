@@ -1242,6 +1242,7 @@ body > footer { padding-block: 1.25rem; border-top-width: 2px; }
   cursor: pointer;
 }
 .back-to-top[hidden] { display: none; }
+.back-to-top[data-content-overlap] { visibility: hidden; }
 .back-to-top:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
 @media (max-width: 839px) {
   .back-to-top { bottom: calc(92px + env(safe-area-inset-bottom)); }

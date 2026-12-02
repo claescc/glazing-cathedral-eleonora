@@ -87,6 +87,52 @@ async function showFooter(page,footer) {
     return rect.top<innerHeight&&rect.bottom>0&&document.querySelector('.back-to-top')?.hidden;
   });
 }
+async function checkSourcePaginationFocus() {
+  const firstPart=JSON.parse(await readFile(resolve(root,'assets/library/expanded/search-0.json'),'utf8'));
+  const terminalPages=firstPart.filter(p=>p.book===firstPart[0].book).slice(0,8);
+  for(const terminal of [false,true])for(const width of (terminal?[375]:[320,375,1440]))for(const theme of (terminal?['contrast']:['light','dark','contrast']))for(const enlarged of [false,true])for(const noticePresent of [false,true]) {
+    const page=await freshPage({viewport:{width,height:667},hasTouch:width===375,isMobile:width===375});
+    await page.addInitScript(({theme,noticePresent})=>{localStorage.setItem('eleonora-appearance-v2',theme);sessionStorage.setItem('cathedral-construction-seen','yes');if(!noticePresent)sessionStorage.setItem('cathedral-construction-dismissed','yes');},{theme,noticePresent});
+    if(terminal) {
+      await page.route('**/assets/library/expanded/search-parts.json',route=>route.fulfill({contentType:'application/json',body:'["focus-boundary.json"]'}));
+      await page.route('**/assets/library/expanded/focus-boundary.json',route=>route.fulfill({contentType:'application/json',body:JSON.stringify(terminalPages)}));
+    }
+    await page.goto(`${base}reading.html`,{waitUntil:'domcontentloaded'});await page.reload({waitUntil:'domcontentloaded'});
+    await page.waitForFunction(()=>/\d/.test(document.querySelector('#sourceCount')?.textContent||''));await page.evaluate(()=>document.fonts.ready);
+    if(enlarged)await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+    const group=page.locator('.reading-book-group').first();const id=await group.locator('[data-more-pages]').getAttribute('data-more-pages');
+    const original=await group.locator('.reading-page-card').evaluateAll(cards=>cards.map(c=>c.dataset.page));assert.equal(original.length,6);
+    const more=group.locator('[data-more-pages]');await more.focus();await more.press('Enter');
+    const cards=page.locator(`.reading-page-card[data-book="${id}"]`);assert.equal(await cards.count(),terminal?8:18);
+    assert.deepEqual((await cards.evaluateAll(cards=>cards.map(c=>c.dataset.page))).slice(0,6),original,'Earlier pages retain their source identifiers');
+    const firstNew=cards.nth(6);assert.equal(await firstNew.evaluate(e=>e===document.activeElement),true);
+    const assertRevealed=async()=>{
+      await page.waitForFunction(()=>{const e=document.activeElement,g=e.closest('.reading-page-grid');if(!g)return false;const r=e.getBoundingClientRect(),b=g.getBoundingClientRect();const x=r.x+r.width/2,y=r.y+r.height/2;if(!(x>=Math.max(0,b.left)&&x<=Math.min(innerWidth,b.right)&&y>0&&y<innerHeight&&e.contains(document.elementFromPoint(x,y))))return false;return [...e.querySelectorAll('.reading-page-action')].every(action=>{const a=action.getBoundingClientRect(),ax=a.x+a.width/2,ay=a.y+a.height/2;return ay<=0||ay>=innerHeight||e.contains(document.elementFromPoint(ax,ay));});});
+      assert.deepEqual((await firstNew.evaluate(auditTextContrast)).failures,[]);
+    };
+    await assertRevealed();if(terminal)assert.equal(await page.locator(`[data-more-pages="${id}"]`).count(),0,'The final partial batch removes More without losing focus');
+    const requestedPage=await firstNew.getAttribute('data-page');await firstNew.press('Enter');
+    await page.waitForFunction(p=>document.querySelector('#sourceReader').open&&document.querySelector('#sourcePageNumber').value===p,requestedPage);
+    await page.keyboard.press('Escape');assert.equal(await firstNew.evaluate(e=>e===document.activeElement),true);await assertRevealed();
+    if(!terminal&&!enlarged) {
+      const previousGroups=await page.locator('.reading-book-group').count();const moreBooks=page.locator('#sourceMore');await moreBooks.focus();await moreBooks.press('Enter');
+      assert.equal(await page.locator('.reading-book-group').count(),previousGroups+6);
+      const newBook=page.locator('.reading-book-group').nth(previousGroups).locator('button').first();assert.equal(await newBook.evaluate(e=>e===document.activeElement),true);
+      assert.equal(await newBook.evaluate(e=>{const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return x>0&&x<innerWidth&&y>0&&y<innerHeight&&e.contains(document.elementFromPoint(x,y));}),true,'Sibling book pagination reveals its new action');
+    }
+    if(width===375)await page.screenshot({path:resolve(root,`.audit-artifacts/pagination-focus-${terminal?'last':'more'}-${theme}-${enlarged?'200':'100'}-${noticePresent?'notice':'dismissed'}.png`)});
+    await page.evaluate(()=>document.activeElement?.blur());
+    await page.waitForFunction(()=>!document.querySelector('.back-to-top')?.hasAttribute('data-content-overlap')&&!document.querySelector('#constructionNotice')?.hasAttribute('data-content-overlap'));
+    assert.equal(await page.locator('.back-to-top').isVisible(),true,'Back to top returns after content focus leaves');
+    if(noticePresent) {
+      const label=page.locator('#constructionNotice').locator('.cnx-label-group');await label.waitFor({state:'visible'});
+      if(enlarged&&width===375&&theme==='contrast') {await label.locator('.cnx-label').click();assert.equal(await page.locator('#constructionNotice').locator('dialog').isVisible(),true);await page.keyboard.press('Escape');}
+    }
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    console.log(`PASS source pagination ${width}/${theme}/${enlarged?'200':'100'}%/${terminal?'last':'more'}/${noticePresent?'notice':'dismissed'}: actual page IDs, revealed focus, source activation, Escape return and sibling book pagination`);
+    await page.close();
+  }
+}
 async function checkSharedFilters() {
   for(const width of [320,375,700,1024,1440]) for(const theme of ['light','dark','contrast']) for(const room of ['atlas','reading']) {
     if((width===700||width===1024)&&room==='atlas')continue;
@@ -149,6 +195,7 @@ async function checkSharedFilters() {
   }
 }
 try{
+  await checkSourcePaginationFocus();
   await checkSharedFilters();
   const shellEvidence=resolve(root,'.audit-artifacts');await mkdir(shellEvidence,{recursive:true});
   // A failed icon-font download must not replace navigation with clipped ligatures.
@@ -275,9 +322,17 @@ try{
     await opener.click();await page.waitForFunction(()=>document.querySelector('.back-to-top').hidden);
     assert.equal(await label.isVisible(),false);assert.equal(await page.locator('#constructionNotice').getAttribute('data-modal-visible'),'');
     await page.screenshot({path:`${shellEvidence}/modal-utilities-${route}-${theme}.png`});
-    await page.keyboard.press('Escape');await label.waitFor({state:'visible'});
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(()=>{
+      const notice=document.querySelector('#constructionNotice'),label=notice.shadowRoot.querySelector('.cnx-label-group');
+      if(notice.hasAttribute('data-modal-visible'))return false;
+      const a=document.activeElement.getBoundingClientRect(),b=label.getBoundingClientRect();
+      const overlaps=a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+      return label.checkVisibility({checkVisibilityCSS:true})===!overlaps;
+    });
     assert.equal(await page.locator('#constructionNotice').getAttribute('data-modal-visible'),null);
     assert.equal(await opener.evaluate(e=>e===document.activeElement),true);
+    await opener.evaluate(e=>e.blur());await label.waitFor({state:'visible'});
     await page.waitForFunction(()=>document.querySelector('.back-to-top').hidden===(scrollY<400));
     console.log(`PASS modal utility yielding ${route}/${theme}: no background overlay and state restored on close`);await page.close();
   }

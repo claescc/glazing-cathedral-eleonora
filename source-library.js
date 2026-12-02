@@ -331,22 +331,25 @@
   };
   $("sourceBook").onchange = search;
   $("sourceScope").onchange = search;
+  function focusNewResult(element) {
+    if (!element) return;
+    element.focus({ preventScroll: true });
+    element.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+  }
   $("sourceMore").onclick = () => {
     const previous = $("sourceResults").querySelectorAll(".reading-book-group").length;
     limit += 6;
     paintResults();
-    $("sourceResults").querySelectorAll(".reading-book-group")[previous]?.querySelector("button")?.focus();
+    focusNewResult($("sourceResults").querySelectorAll(".reading-book-group")[previous]?.querySelector("button"));
   };
   $("sourceResults").onclick = (e) => {
     const more = e.target.closest("[data-more-pages]");
     if (more) {
       const id = more.dataset.morePages;
-      const scroll = window.scrollY;
       pageLimits.set(id, (pageLimits.get(id) || 6) + 12);
       paintResults();
       const cards = [...$("sourceResults").querySelectorAll(`.reading-page-card[data-book="${id}"]`)];
-      cards[pageLimits.get(id) - 12]?.focus({ preventScroll: true });
-      window.scrollTo(0, scroll);
+      focusNewResult(cards[pageLimits.get(id) - 12]);
       return;
     }
     const explore = e.target.closest("[data-explore]");

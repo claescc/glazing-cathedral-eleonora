@@ -8,6 +8,7 @@
   notice.id='constructionNotice';
   notice.addEventListener('notice-dismiss',()=>{try {sessionStorage.setItem(dismissalKey,'yes');} catch {}});
   document.body.append(notice);
+  window.cathedralFloatingUtilities?.observeFocusOverlap(notice,{target:()=>notice.shadowRoot?.querySelector('.cnx-label-group')});
   // Floating utilities yield to the closing navigation, without hiding the dialog.
   const modal=document.querySelector('#modal');
   if(modal){
