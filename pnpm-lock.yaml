@@ -8,6 +8,9 @@ importers:
 
   .:
     devDependencies:
+      image-size:
+        specifier: 2.3.0
+        version: 2.3.0
       playwright:
         specifier: ^1.56.0
         version: 1.65.1
@@ -490,6 +493,11 @@ packages:
   graceful-fs@4.2.12:
     resolution: {integrity: sha512-iuyGF2E4oafQfPsRrG2wtY2ILupMhvtdrhzrxB+0VcjsPpSPttpfYdjnGFGsTi5MaJFjI1jOKHPQ6UTbTj9TAw==}
 
+  image-size@2.3.0:
+    resolution: {integrity: sha512-OirTT5/ya5cES3zMK1MHMIZMI+ibRSbLLoggn6dKJxdGI257GjXjmTz2+a5DzCSXrItGJuJb9H4pWYVMtUQ5JQ==}
+    engines: {node: '>=22'}
+    hasBin: true
+
   is-extglob@2.1.1:
     resolution: {integrity: sha512-SbKbANkN603Vi4jEZv49LeVJMn4yGwsbzZworEoyEiutsN3nJYdbO36zfhGJ6QEDpOZIFkDtnq5JRxmvl3jsoQ==}
     engines: {node: '>=0.10.0'}
@@ -939,6 +947,8 @@ snapshots:
       '@esbuild/win32-x64': 0.25.12
 
   graceful-fs@4.2.12: {}
+
+  image-size@2.3.0: {}
 
   is-extglob@2.1.1: {}
 

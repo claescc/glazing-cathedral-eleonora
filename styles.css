@@ -909,7 +909,7 @@ textarea {
   padding: 0 0 1.5rem;
 }
 :where(.visual-card, .defect-card, .material-card)
-  > :not(img):not(.image-missing) {
+  > :not(img):not(.image-missing):not(cathedral-media) {
   margin: 1rem 1.5rem 0;
   display: block;
 }

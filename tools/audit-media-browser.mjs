@@ -1,5 +1,5 @@
 // Read-only browser regression audit. Execute on each route after its content renders.
-function auditCathedralMedia() {
+export function auditCathedralMedia() {
   const errors = [];
   const components = [...document.querySelectorAll('cathedral-media')].filter(el => el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0);
   for (const el of components) {
@@ -7,8 +7,16 @@ function auditCathedralMedia() {
     if (!img) { errors.push('Component not upgraded'); continue; }
     if (!img.hidden) {
       const style = getComputedStyle(img), frame = el.getBoundingClientRect(), picture = img.getBoundingClientRect();
-      if (style.objectFit !== 'cover' || style.padding !== '0px') errors.push('Incorrect image fit or padding');
-      if (Math.abs(frame.width - picture.width) > 1 || Math.abs(frame.height - picture.height) > 1 || Math.abs(frame.width / frame.height - 4 / 3) > .01) errors.push(`Image does not fill frame: ${el.getAttribute('src')}`);
+      if (style.objectFit !== 'contain' || style.padding !== '0px') errors.push('Incorrect image fit or padding');
+      if (Math.abs(frame.width - picture.width) > 1 || Math.abs(frame.height - picture.height) > 1) errors.push(`Image does not fill frame: ${el.getAttribute('src')}`);
+      if (img.naturalWidth && Math.abs(picture.width / picture.height - img.naturalWidth / img.naturalHeight) > .01) errors.push(`Image lost its source proportions: ${el.getAttribute('src')}`);
+      const card=el.parentElement;
+      if(card.matches('.visual-card,.defect-card,.material-card')) {
+        const bounds=card.getBoundingClientRect(),cardStyle=getComputedStyle(card);
+        const left=bounds.left+parseFloat(cardStyle.borderLeftWidth)+parseFloat(cardStyle.paddingLeft);
+        const right=bounds.right-parseFloat(cardStyle.borderRightWidth)-parseFloat(cardStyle.paddingRight);
+        if(Math.abs(frame.left-left)>1||Math.abs(frame.right-right)>1)errors.push(`Media frame displaced by content margins: ${el.getAttribute('src')}`);
+      }
       if (img.complete && !img.naturalWidth) errors.push(`Image failed: ${el.getAttribute('src')}`);
     } else if (el.shadowRoot.querySelector('.placeholder').hidden) errors.push('Missing fallback');
   }

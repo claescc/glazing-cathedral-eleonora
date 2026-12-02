@@ -4,6 +4,7 @@ import {readFile, mkdir, writeFile} from 'node:fs/promises';
 import {resolve, extname} from 'node:path';
 import {chromium} from 'playwright';
 import {auditTextContrast} from './audit-text-contrast.mjs';
+import {auditCathedralMedia} from './audit-media-browser.mjs';
 const root=resolve(import.meta.dirname,'..');
 let server;
 let base=process.env.DESIGN_SYSTEM_BASE_URL;
@@ -87,6 +88,64 @@ async function showFooter(page,footer) {
     return rect.top<innerHeight&&rect.bottom>0&&document.querySelector('.back-to-top')?.hidden;
   });
 }
+async function checkMediaReservation() {
+  const targets=[
+    {route:'materials',selector:'#materialsGrid cathedral-media',index:0,asset:'assets/glazes/tile_celadon.jpg'},
+    {route:'materials',selector:'#materialsGrid cathedral-media',index:1,asset:'assets/glazes/tile_nuka.jpg'},
+    {route:'recipes',selector:'#recipeRail cathedral-media',index:0,asset:'assets/recipes/june-perry-pink-glazy-27852.jpg'},
+    {route:'tribute',selector:'#jlr-009 cathedral-media',index:0,asset:'assets/judith/jlr-009-museum.png'},
+  ];
+  for(const target of targets)for(const [width,enlarged] of [[320,false],[375,false],[375,true],[1440,false]])for(const theme of ['light','dark','contrast']) {
+    const page=await freshPage({viewport:{width,height:900}});
+    await page.addInitScript(({theme,enlarged})=>{sessionStorage.setItem('cathedral-construction-dismissed','yes');localStorage.setItem('eleonora-appearance-v2',theme);if(enlarged)document.addEventListener('DOMContentLoaded',()=>document.documentElement.style.fontSize='200%');},{theme,enlarged});
+    await page.goto(`${base}${target.route}.html?media-audit=${Date.now()}`,{waitUntil:'domcontentloaded'});
+    let release,admit;
+    const gate=new Promise(resolve=>release=resolve),requested=new Promise(resolve=>admit=resolve);
+    await page.route(/\/assets\/(glazes|recipes|judith)\/.*\.(jpe?g|png|webp|avif)(\?|$)/i,async route=>{
+      if(new URL(route.request().url()).pathname.endsWith(target.asset))admit();
+      await gate;await route.continue().catch(error=>{if(!page.isClosed()&&!route.request().failure())throw error;});
+    });
+    try {
+      await page.reload({waitUntil:'domcontentloaded'});
+      const media=page.locator(target.selector).nth(target.index);await media.waitFor({state:'attached'});
+      await media.evaluate(e=>{e.shadowRoot.querySelector('img').loading='eager';e.scrollIntoView({block:'center',behavior:'instant'});});
+      await Promise.race([requested,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Delayed image request not observed')),10000))]);
+      await page.evaluate(()=>Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,3000))]));
+      const before=await media.evaluate(e=>{const img=e.shadowRoot.querySelector('img'),r=img.getBoundingClientRect();return {width:r.width,height:r.height,complete:img.complete,naturalWidth:img.naturalWidth,source:img.getAttribute('src'),widthAttribute:img.getAttribute('width'),heightAttribute:img.getAttribute('height')};});
+      assert.equal(before.naturalWidth,0,'The image is still held by the network interception');
+      assert.ok(before.width>0&&before.height>0,'The media slot reserves its natural ratio before image bytes arrive');
+      assert.ok(before.widthAttribute&&before.heightAttribute,'The browser receives intrinsic dimensions before loading');
+      release();await media.evaluate(e=>e.shadowRoot.querySelector('img').decode());
+      const after=await media.evaluate(e=>{const img=e.shadowRoot.querySelector('img'),r=img.getBoundingClientRect();return {width:r.width,height:r.height,naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight,fit:getComputedStyle(img).objectFit,padding:getComputedStyle(img).padding};});
+      assert.ok(Math.abs(before.height-after.height)<1,`Image decoding must not move this slot: ${JSON.stringify({before,after})}`);
+      assert.ok(Math.abs(after.width/after.height-after.naturalWidth/after.naturalHeight)<.01,'The full original photograph keeps its actual proportions');
+      assert.equal(after.fit,'contain');assert.equal(after.padding,'0px');
+      if(target.route==='materials') {
+        assert.ok(await media.evaluate(e=>{const frame=e.getBoundingClientRect(),card=e.parentElement,bounds=card.getBoundingClientRect(),style=getComputedStyle(card);return Math.abs(frame.left-bounds.left-parseFloat(style.borderLeftWidth)-parseFloat(style.paddingLeft))<1&&Math.abs(bounds.right-frame.right-parseFloat(style.borderRightWidth)-parseFloat(style.paddingRight))<1;}),'The media atom fills the card content box without text-slot margins');
+      }
+      assert.deepEqual((await media.locator('..').evaluate(auditTextContrast)).failures,[]);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'Media reservation adds no horizontal overflow');
+      if(width===375&&!enlarged)await media.locator('..').screenshot({path:`${root}/.audit-artifacts/media-${target.route}-${target.index}-${theme}.png`});
+      if(target.route==='materials'&&target.index===0&&width===320) {
+        await page.route('**/missing-media-test.jpg',route=>route.fulfill({status:404,body:''}));
+        await media.evaluate(e=>e.setAttribute('src','missing-media-test.jpg'));
+        await media.locator('.placeholder').waitFor({state:'visible'});
+        assert.equal(await media.locator('.placeholder').innerText(),'Photograph unavailable');
+        const shadow=await media.evaluateHandle(e=>e.shadowRoot);
+        assert.deepEqual((await page.evaluate(auditTextContrast,shadow)).failures,[],'Unavailable-photo feedback retains the project text contrast floor');
+        assert.equal(await media.locator('img').getAttribute('width'),null,'Unknown sources cannot retain stale asset geometry');
+        assert.equal(await media.locator('img').getAttribute('height'),null);
+        await media.evaluate(e=>e.removeAttribute('src'));
+        assert.equal(await media.locator('.placeholder').innerText(),'Photograph not yet documented');
+        await media.evaluate((e,src)=>e.setAttribute('src',src),target.asset);
+        await media.evaluate(e=>e.shadowRoot.querySelector('img').decode());
+        assert.equal(await media.locator('.placeholder').isHidden(),true,'A valid source recovers after failure');
+      }
+      console.log(`PASS media reservation ${target.route}/${target.index}/${width}/${theme}/${enlarged?'200':'100'}%: delayed network, stable slot, original ratio, contrast and overflow`);
+    }finally{release();await page.close();}
+  }
+}
+
 async function checkSourcePaginationFocus() {
   const firstPart=JSON.parse(await readFile(resolve(root,'assets/library/expanded/search-0.json'),'utf8'));
   const terminalPages=firstPart.filter(p=>p.book===firstPart[0].book).slice(0,8);
@@ -113,7 +172,11 @@ async function checkSourcePaginationFocus() {
     await assertRevealed();if(terminal)assert.equal(await page.locator(`[data-more-pages="${id}"]`).count(),0,'The final partial batch removes More without losing focus');
     const requestedPage=await firstNew.getAttribute('data-page');await firstNew.press('Enter');
     await page.waitForFunction(p=>document.querySelector('#sourceReader').open&&document.querySelector('#sourcePageNumber').value===p,requestedPage);
-    await page.keyboard.press('Escape');assert.equal(await firstNew.evaluate(e=>e===document.activeElement),true);await assertRevealed();
+    await page.keyboard.press('Escape');
+    // Native dismissal and the reader's queued close handler are separate steps.
+    // Wait for URL cleanup before checking focus return or moving focus onward.
+    await page.waitForFunction(()=>!document.querySelector('#sourceReader').open&&!new URL(location.href).searchParams.has('book')&&!new URL(location.href).searchParams.has('page'));
+    assert.equal(await firstNew.evaluate(e=>e===document.activeElement),true);await assertRevealed();
     if(!terminal&&!enlarged) {
       const previousGroups=await page.locator('.reading-book-group').count();const moreBooks=page.locator('#sourceMore');await moreBooks.focus();await moreBooks.press('Enter');
       assert.equal(await page.locator('.reading-book-group').count(),previousGroups+6);
@@ -195,6 +258,7 @@ async function checkSharedFilters() {
   }
 }
 try{
+  await checkMediaReservation();
   await checkSourcePaginationFocus();
   await checkSharedFilters();
   const shellEvidence=resolve(root,'.audit-artifacts');await mkdir(shellEvidence,{recursive:true});
@@ -747,6 +811,8 @@ try{
         await showFooter(page,footer);
         const textAudit=await page.evaluate(auditTextContrast);
         assert.deepEqual(textAudit.failures,[],`${route}/${width}/${theme}: text below 7:1`);
+        const mediaAudit=await page.evaluate(auditCathedralMedia);
+        assert.deepEqual(mediaAudit.errors,[],`${route}/${width}/${theme}: shared media geometry`);
         const result=await footer.evaluate(e=>{
           const rgb=s=>s.match(/[\d.]+/g).slice(0,3).map(Number);
           const luminance=s=>rgb(s).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((v,x,i)=>v+x*[.2126,.7152,.0722][i],0);
@@ -773,7 +839,7 @@ try{
           await page.locator('#roomGrid').screenshot({path:`${folder}/rooms-${width}-${theme}.png`});
           await showFooter(page,footer);
         }
-        await footer.screenshot({path:`${folder}/${route}-${width}-${theme}-footer.png`});themes.push({...result,textAudit,tileCaptures});
+        await footer.screenshot({path:`${folder}/${route}-${width}-${theme}-footer.png`});themes.push({...result,textAudit,mediaAudit,tileCaptures});
         await page.close();
       }
       assert.equal(errors.length,0,`${route}/${width}: runtime errors ${errors.join('; ')}`);

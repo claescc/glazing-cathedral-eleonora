@@ -1006,7 +1006,7 @@ h3 { font-size: 1.125rem; line-height: 1.35; }
 :is(.lab-shell,.diagnostic,.lab-pair,.chosen-glazes,.test-matrix) { gap: .75rem; }
 .test-cell { padding: .5rem; border-radius: 4px; }
 :is(.six .visual-card,.six .defect-card,.four .material-card) { padding: 0 0 .75rem; }
-:is(.visual-card,.defect-card,.material-card) > :not(img):not(.image-missing) { margin: .5rem .75rem 0; }
+:is(.visual-card,.defect-card,.material-card) > :not(img):not(.image-missing):not(cathedral-media) { margin: .5rem .75rem 0; }
 :is(.visual-card,.defect-card,.material-card) > img { height: 128px; object-fit: contain; }
 :is(.copper-heading,.copper-steps,.copper-source,.copper-comparison) { padding: .75rem; gap: .75rem; }
 .copper-comparison img { height: 144px; object-fit: contain; border-radius: 6px; }

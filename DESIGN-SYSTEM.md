@@ -66,7 +66,7 @@ The atom uses an open shadow root: the photograph has `width:100%` and `height:a
 
 Card links/buttons retain their native semantics and keyboard focus. Decorative images use empty alt text; meaningful images retain supplied descriptions. Colours inherit the active theme tokens. Do not add direct card images or page-specific image-fit rules: use this atom and its documented variants. Atlas, Glaze Families and Reading retain their native image-rendering path under the user's exclusions. Banners, logos, document facsimiles, portrait and interactive comparison previews are separate media roles.
 
-`tools/check-media.mjs` runs through the normal site check and covers attribute escaping, exclusions, registration order and removal of the old sizing owner. `tools/audit-media-browser.js` checks rendered frame/image geometry, natural proportions, zero image padding, visible consumer coverage, fallbacks and overflow. Run the browser audit on desktop and compact viewports, including content appended by pagination.
+`tools/check-media.mjs` runs through the normal site check and covers attribute escaping, exclusions, registration order and removal of the old sizing owner. `tools/audit-media-browser.mjs` checks rendered frame/image geometry, natural proportions, zero image padding, visible consumer coverage, fallbacks and overflow. Run the browser audit on desktop and compact viewports, including content appended by pagination.
 
 ## Shared flat notification family · 12 October 2026
 
@@ -268,3 +268,15 @@ Floating utilities also consume the shared TypeScript `observeFocusOverlap` beha
 The shared Settings choice rows consume `--ui-choice-label-size` (1rem) and `--ui-choice-indicator-size` (1.25rem). Labels scale with root text size instead of inheriting the legacy fixed pixel label size. Native radio indicators do not shrink in the flex row; the text slot wraps at word boundaries. `--ui-dialog-gutter` and `--ui-dialog-padding` cap the outer margin and inset at 4vw on narrow screens, retaining space for enlarged text and scrollbars. The shared package owns this padding instead of the legacy ID-specific override. The existing `--ui-control-height` continues to own the full-row touch target. Other brand presets can override these properties without changing the native radio semantics.
 
 Regression coverage includes 320px and 375px Settings dialogs at 200% root text size, square indicator geometry, enlarged labels, horizontal reflow and Escape focus return. Root text enlargement is distinct from browser zoom and does not establish full accessibility conformance.
+
+### Intrinsic image reservation · 2 December 2026
+
+The existing native media atom now has a shared TypeScript owner at `packages/ui/src/media-element.ts`, exposed through the package's non-React `media-element` subpath. The Cathedral adapter in `apps/cathedral/src/media.ts` preserves the custom-element name and `window.cathedralMedia` API. This is a migration of the existing atom, not a second media component or a complete React migration.
+
+The build reads local Glazes/Recipes/Judith asset headers using the pinned, build-only `image-size` package. It embeds 176 source-dimension pairs in the existing browser bundle, accounting for EXIF orientations that swap axes. The atom sets native image width/height attributes before assigning src. They supply the source ratio while bytes are pending; the established width:100%, height:auto and contain treatment still displays the complete photograph. These dimensions are asset metadata, not brand shape tokens. Other websites can inject their own dimension registry into the same factory. Unknown assets retain the existing natural-image behaviour and are not assigned an invented ratio; source changes clear stale dimension attributes.
+
+The compiled `cathedral-media.js` is generated and content-versioned by the normal build, and CI checks it against its TypeScript source. No additional browser request or image-processing runtime is introduced. Native image rendering on Atlas, Glaze Families and Reading remains excluded from the custom-element adapter as before.
+
+Delayed-network regressions cover real landscape, portrait and square images, compact/expanded widths, all appearances and 200% root text. The existing browser geometry audit now checks contain/natural proportions rather than its obsolete cover/4:3 expectation, and the full-page audit runs it on every state. Slot-height stability is distinct from a measured field CLS score or a guarantee that every source of page movement has been resolved.
+
+Card composition excludes the atom from the legacy text-child margin rules. Its width fills the card content box; the existing card padding and separate text margins remain authoritative. The browser audit checks both content edges on Visual, Defect and Material cards, alongside natural image proportions. Image geometry is not made uniform to conceal the mismatch.

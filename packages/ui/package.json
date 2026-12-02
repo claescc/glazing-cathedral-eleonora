@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./styles": "./src/styles.css",
-    "./floating-utilities": "./src/floating-utilities.ts"
+    "./floating-utilities": "./src/floating-utilities.ts",
+    "./media-element": "./src/media-element.ts"
   },
   "peerDependencies": {
     "react": "^19.0.0",

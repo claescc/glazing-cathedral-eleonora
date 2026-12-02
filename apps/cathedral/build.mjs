@@ -2,11 +2,15 @@ import {build} from 'esbuild';
 import {execFileSync} from 'node:child_process';
 import {mkdirSync, readFileSync, writeFileSync, rmSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {collectMediaDimensions} from '../../tools/media-dimensions.mjs';
 const root=new URL('../../',import.meta.url);
 mkdirSync(new URL('assets/design-system',root),{recursive:true});
 execFileSync('pnpm',['exec','tailwindcss','-i','src/notice.css','-o','../../assets/design-system/notice.css','--minify'],{cwd:new URL('.',import.meta.url),stdio:'inherit'});
 const styleVersion=createHash('sha256').update(readFileSync(new URL('assets/design-system/notice.css',root))).digest('hex').slice(0,12);
 const indexPath=new URL('index.html',root);
+await build({entryPoints:[new URL('src/media.ts',import.meta.url).pathname],bundle:true,minify:true,format:'iife',target:'es2022',define:{__MEDIA_DIMENSIONS__:JSON.stringify(await collectMediaDimensions(root))},outfile:new URL('cathedral-media.js',root).pathname});
+const mediaVersion=createHash('sha256').update(readFileSync(new URL('cathedral-media.js',root))).digest('hex').slice(0,12);
+writeFileSync(indexPath,readFileSync(indexPath,'utf8').replace(/src="cathedral-media\.js[^\"]*"/,`src="cathedral-media.js?v=${mediaVersion}"`));
 // The component bridge embeds the stylesheet version; both adapters need fresh URLs.
 writeFileSync(indexPath,readFileSync(indexPath,'utf8').replace(/(src="(?:cathedral-notice\.js|assets\/design-system\/page-navigation\.js))[^"]*"/g,`$1?v=${styleVersion}"`));
 writeFileSync(indexPath,readFileSync(indexPath,'utf8').replace(/<link data-ui-styles[^>]*>/,`<link data-ui-styles rel="stylesheet" href="assets/design-system/notice.css?v=${styleVersion}">`));
