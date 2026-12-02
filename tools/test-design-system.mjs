@@ -385,13 +385,18 @@ try{
     const close=await page.locator('#settingsClose').boundingBox();assert.ok(close.width>=48&&close.height>=48,'Settings close requires a 48px hit area');
     const last=dialog.locator('label').last();await last.click({position:{x:8,y:46}});
     assert.equal(await page.locator('input[name="appearance"][value="contrast"]').isChecked(),true,'The bottom edge of the whole choice row activates the radio');
-    if(width===375) {
+    if(width===320||width===375) {
       await page.evaluate(()=>document.documentElement.style.fontSize='200%');
       await page.evaluate(()=>Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,3000))]));
       await dialog.evaluate(e=>e.scrollTop=0);
       const reflow=await dialog.evaluate(e=>{const title=e.querySelector('h2');const canvas=document.createElement('canvas');const ctx=canvas.getContext('2d');ctx.font=getComputedStyle(title).font;return {client:e.clientWidth,scroll:e.scrollWidth,title:title.getBoundingClientRect().width,word:ctx.measureText(title.textContent).width}});
       assert.ok(reflow.scroll<=reflow.client,'Enlarged settings text must not overflow horizontally');
       assert.ok(reflow.title>=reflow.word,'Settings heading must fit without splitting its word');
+      assert.ok((await dialog.locator('label').evaluateAll(es=>es.map(e=>parseFloat(getComputedStyle(e).fontSize)))).every(size=>size>=32),'Appearance labels enlarge with the root text size');
+      assert.ok(await last.locator('span').evaluate(e=>{const c=document.createElement('canvas').getContext('2d');c.font=getComputedStyle(e).font;return c.measureText('contrast').width<=e.clientWidth;}),'The enlarged appearance label fits whole words');
+      for(const size of await dialog.locator('input[type="radio"]').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return {width:r.width,height:r.height,expected:parseFloat(getComputedStyle(document.documentElement).fontSize)*1.25}}))) {
+        assert.ok(Math.abs(size.width-size.expected)<1&&Math.abs(size.height-size.expected)<1,'Enlarged appearance indicators retain square geometry without flex compression');
+      }
       await last.click();
     }
     await page.keyboard.press('Escape');assert.equal(await dialog.isVisible(),false);

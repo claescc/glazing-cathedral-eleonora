@@ -17,6 +17,9 @@
   --ui-on-surface: var(--notice-card-foreground, #242934);
   --ui-font: inherit;
   --ui-control-height: 3rem;
+  --ui-choice-indicator-size: 1.25rem;
+  --ui-choice-label-size: 1rem;
+  --ui-dialog-gutter: min(1rem, 4vw);
   --ui-card-min-inline-size: 17.5rem;
   --ui-card-media-inline-size: 6.25rem;
   --ui-card-content-min-inline-size: 8rem;
