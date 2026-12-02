@@ -390,7 +390,7 @@ try{
       await page.evaluate(()=>Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,3000))]));
       await dialog.evaluate(e=>e.scrollTop=0);
       const reflow=await dialog.evaluate(e=>{const title=e.querySelector('h2');const canvas=document.createElement('canvas');const ctx=canvas.getContext('2d');ctx.font=getComputedStyle(title).font;return {client:e.clientWidth,scroll:e.scrollWidth,title:title.getBoundingClientRect().width,word:ctx.measureText(title.textContent).width}});
-      assert.ok(reflow.scroll<=reflow.client,'Enlarged settings text must not overflow horizontally');
+      assert.ok(reflow.scroll<=reflow.client,`Enlarged settings text must not overflow horizontally: ${route}/${width} ${JSON.stringify(reflow)}`);
       assert.ok(reflow.title>=reflow.word,'Settings heading must fit without splitting its word');
       assert.ok((await dialog.locator('label').evaluateAll(es=>es.map(e=>parseFloat(getComputedStyle(e).fontSize)))).every(size=>size>=32),'Appearance labels enlarge with the root text size');
       assert.ok(await last.locator('span').evaluate(e=>{const c=document.createElement('canvas').getContext('2d');c.font=getComputedStyle(e).font;return c.measureText('contrast').width<=e.clientWidth;}),'The enlarged appearance label fits whole words');

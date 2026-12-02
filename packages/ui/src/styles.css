@@ -73,7 +73,7 @@ dialog.cnx-notice.cnx-card{position:fixed;inset:0}
 :host([floating][data-content-overlap]) .cnx-label-group,:host([floating][data-footer-visible]) .cnx-label-group,:host([floating][data-modal-visible]) .cnx-label-group { visibility:hidden; }
 
 /* Choice rows and dialog actions share the same token as other touch controls. */
-.settings-dialog { inline-size:min(28rem, calc(100vw - 2 * var(--ui-dialog-gutter))); max-block-size:calc(100dvh - 2 * var(--ui-dialog-gutter)); }
+.settings-dialog { inline-size:min(28rem, calc(100vw - 2 * var(--ui-dialog-gutter))); max-block-size:calc(100dvh - 2 * var(--ui-dialog-gutter)); padding:var(--ui-dialog-padding); }
 .settings-dialog label { min-block-size:var(--ui-control-height); font-size:var(--ui-choice-label-size); }
 .settings-dialog input[type="radio"] { flex:0 0 var(--ui-choice-indicator-size); inline-size:var(--ui-choice-indicator-size); block-size:var(--ui-choice-indicator-size); }
 .settings-dialog label > span { min-inline-size:0; overflow-wrap:normal; word-break:normal; }

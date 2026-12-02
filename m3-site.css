@@ -1049,7 +1049,7 @@ h3 { font-size: 1.125rem; line-height: 1.35; }
 #sourceReader nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-block: .65rem; }
 #sourceReader :is(button,input):not([data-ui-component]):not(.cnx-page-navigation-input) { min-height: 36px; padding: .35rem .55rem; border-radius: 6px; }
 #sourceReader details summary { min-height: 36px; }
-#settingsDialog { padding: 1rem; border-radius: 8px; }
+#settingsDialog { border-radius: 8px; }
 .settings-dialog fieldset { margin-top: .85rem; }
 .settings-dialog label { min-height: 40px; padding: .35rem; }
 .system-guide :is(.type-specimens>article,.swatch) { padding: .85rem; gap: .5rem; border-radius: 8px; }
