@@ -249,7 +249,14 @@ async function checkSourcePaginationFocus() {
     assert.deepEqual((await cards.evaluateAll(cards=>cards.map(c=>c.dataset.page))).slice(0,6),original,'Earlier pages retain their source identifiers');
     const firstNew=cards.nth(6);assert.equal(await firstNew.evaluate(e=>e===document.activeElement),true);
     const assertRevealed=async()=>{
+      try {
       await page.waitForFunction(()=>{const e=document.activeElement,g=e.closest('.reading-page-grid');if(!g)return false;const r=e.getBoundingClientRect(),b=g.getBoundingClientRect();const x=r.x+r.width/2,y=r.y+r.height/2;if(!(x>=Math.max(0,b.left)&&x<=Math.min(innerWidth,b.right)&&y>0&&y<innerHeight&&e.contains(document.elementFromPoint(x,y))))return false;return [...e.querySelectorAll('.reading-page-action')].every(action=>{const a=action.getBoundingClientRect(),ax=a.x+a.width/2,ay=a.y+a.height/2;return ay<=0||ay>=innerHeight||e.contains(document.elementFromPoint(ax,ay));});});
+      } catch (error) {
+        const name=`pagination-reveal-${width}-${theme}-${enlarged?200:100}-${terminal?"last":"more"}-${noticePresent?"notice":"dismissed"}`;
+        await page.screenshot({path:resolve(root,`.audit-artifacts/${name}-failure.png`)});
+        console.error("PAGINATION_REVEAL_DIAGNOSTIC", JSON.stringify(await page.evaluate(()=>{const e=document.activeElement;return {viewport:{width:innerWidth,height:innerHeight},scrollY,active:e?.outerHTML,bounds:e?.getBoundingClientRect().toJSON(),grid:e?.closest(".reading-page-grid")?.getBoundingClientRect().toJSON(),actions:[...e.querySelectorAll(".reading-page-action")].map(a=>{const r=a.getBoundingClientRect();return {bounds:r.toJSON(),hit:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.outerHTML}}),overlays:[...document.querySelectorAll(".mobile-nav,.back-to-top,#constructionNotice")].map(a=>({bounds:a.getBoundingClientRect().toJSON(),html:a.outerHTML}))}})));
+        throw error;
+      }
       assert.deepEqual((await firstNew.evaluate(auditTextContrast)).failures,[]);
     };
     await assertRevealed();if(terminal)assert.equal(await page.locator(`[data-more-pages="${id}"]`).count(),0,'The final partial batch removes More without losing focus');
