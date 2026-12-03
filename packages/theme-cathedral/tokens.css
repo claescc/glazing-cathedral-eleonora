@@ -17,6 +17,9 @@
   --ui-on-surface: var(--notice-card-foreground, #242934);
   --ui-font: inherit;
   --ui-control-height: 3rem;
+  --ui-bottom-navigation-height: 4.25rem;
+  --ui-bottom-navigation-page-gap: 0.5rem;
+  --ui-bottom-navigation-utility-gap: 1.5rem;
   --ui-choice-indicator-size: 1.25rem;
   --ui-choice-label-size: 1rem;
   --ui-dialog-gutter: min(1rem, 4vw);

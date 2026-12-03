@@ -1,5 +1,6 @@
 export type FocusOverlapOptions = {
   content?: Element | null;
+  viewportFit?: boolean;
   target?: () => Element | null | undefined;
 };
 
@@ -12,6 +13,10 @@ export function observeFocusOverlap(utility: HTMLElement, options: FocusOverlapO
   const update = () => {
     const active = document.activeElement;
     const target = options.target ? options.target() : utility;
+    const bounds = target?.getBoundingClientRect();
+    const clipped = Boolean(options.viewportFit && bounds && bounds.width > 0 && bounds.height > 0 &&
+      (bounds.left < 0 || bounds.top < 0 || bounds.right > window.innerWidth || bounds.bottom > window.innerHeight));
+    utility.toggleAttribute('data-viewport-clipped', clipped);
     let overlaps = false;
     if (active && target && content?.contains(active) && !utility.contains(active)) {
       const a = active.getBoundingClientRect(), b = target.getBoundingClientRect();
@@ -40,5 +45,6 @@ export function observeFocusOverlap(utility: HTMLElement, options: FocusOverlapO
     window.removeEventListener('resize', schedule);
     resize.disconnect();
     utility.removeAttribute('data-content-overlap');
+    utility.removeAttribute('data-viewport-clipped');
   };
 }

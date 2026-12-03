@@ -115,3 +115,13 @@ dialog.cnx-notice.cnx-card{position:fixed;inset:0}
 
 /* Selected filter ink/surface pairs change together, without an intermediate background fade. */
 .cnx-filter-action{transition-property:box-shadow}
+
+
+/* Compact out-of-flow navigation and its consumer clearances share one height. */
+@media (max-width:599px) {
+  body:has(.cnx-bottom-navigation-frame) .cnx-bottom-navigation-frame { height:calc(var(--ui-bottom-navigation-height) + env(safe-area-inset-bottom)); }
+  body:has(.cnx-bottom-navigation-frame) { padding-bottom:calc(var(--ui-bottom-navigation-height) + var(--ui-bottom-navigation-page-gap) + env(safe-area-inset-bottom)); }
+  body:has(.cnx-bottom-navigation-frame) .cnx-bottom-navigation-utility { bottom:calc(var(--ui-bottom-navigation-height) + var(--ui-bottom-navigation-utility-gap) + env(safe-area-inset-bottom)); }
+}
+
+.cnx-bottom-navigation-utility[data-viewport-clipped] { visibility:hidden; }

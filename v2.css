@@ -8,7 +8,7 @@
 :root[data-theme=dark] { --v2-canvas:#24201c; --v2-panel:#302720; --v2-card:#3a2e27; --v2-ink:#f6e9df; --v2-muted:#d3bfb0; --v2-accent:#e9ac82; --v2-line:#685347; }
 :root[data-theme=contrast] { --v2-canvas:#fff; --v2-panel:#fff; --v2-card:#fff; --v2-ink:#000; --v2-muted:#222; --v2-accent:#642700; --v2-line:#000; }
 html { scroll-padding-top:110px; }
-body[data-page] { padding:0 0 0!important; margin:0; color:var(--v2-ink); background:var(--v2-canvas); font:15px/1.65 system-ui,sans-serif; --story-accent:var(--v2-accent); --story-ink:var(--v2-ink); --story-container:var(--v2-panel); }
+body[data-page] { padding-block-start:0!important; padding-inline:0!important; padding-block-end:0; margin:0; color:var(--v2-ink); background:var(--v2-canvas); font:15px/1.65 system-ui,sans-serif; --story-accent:var(--v2-accent); --story-ink:var(--v2-ink); --story-container:var(--v2-panel); }
 body[data-page] main>section { --story-accent:var(--v2-accent); --story-ink:var(--v2-ink); --story-container:var(--v2-panel); color:var(--v2-ink); background:var(--v2-canvas); }
 h1,h2,h3,h4,.masters-feature strong,.volume-copy strong { font-family:Georgia,'Times New Roman',serif; font-weight:400; letter-spacing:-.025em; }
 h1 { font-size:clamp(2.3rem,4.6vw,4rem); line-height:1.1; }
@@ -125,13 +125,12 @@ body[data-page] .site-footer { display:grid; grid-template-columns:2fr 1fr 1fr; 
  .masters-feature-copy { padding:20px; }
 }
 @media(max-width:599px) {
- body[data-page] { padding-bottom:76px!important; }
  html { scroll-padding-top:20px; }
  .threshold nav:first-child { padding:8px 16px; gap:8px; }
  .threshold .seal { font-size:13px; }
  .threshold .seal span { max-width:120px; }
  .threshold nav:first-child .appbar-utility>span:last-of-type { display:none; }
- body[data-page] .mobile-nav { position:fixed; top:auto; bottom:0; height:calc(68px + env(safe-area-inset-bottom)); width:100%; padding:4px 6px env(safe-area-inset-bottom); justify-content:space-around; z-index:60; border-top:1px solid var(--v2-line); }
+ body[data-page] .mobile-nav { position:fixed; top:auto; bottom:0; width:100%; padding:4px 6px env(safe-area-inset-bottom); justify-content:space-around; z-index:60; border-top:1px solid var(--v2-line); }
  body[data-page] .mobile-nav a,body[data-page] .mobile-nav button { display:flex; flex-direction:column; flex:1; min-height:52px; padding:3px; border:0; background:none; }
  body[data-page] .mobile-nav a>span,body[data-page] .mobile-nav button>.material-symbols-rounded { display:block; height:26px; width:auto; padding:0; }
  body[data-page] .mobile-nav [data-nav-section=masters] { display:none; }

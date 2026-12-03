@@ -89,6 +89,60 @@ async function showFooter(page,footer) {
     return rect.top<innerHeight&&rect.bottom>0&&document.querySelector('.back-to-top')?.hidden;
   });
 }
+async function checkBottomNavigationFrame() {
+  const cases=[];
+  for(const route of ['index','reading'])for(const width of [320,375])for(const theme of ['light','dark','contrast'])for(const scale of [1,2])cases.push({route,width,height:667,theme,scale});
+  for(const theme of ['light','dark','contrast']) {
+    for(const scale of [1.25,1.5])cases.push({route:'learn',width:375,height:667,theme,scale});
+    cases.push({route:'index',width:320,height:256,theme,scale:2});
+    for(const scale of [1,2])for(const [route,width] of [['index',700],['reading',1440]])cases.push({route,width,height:900,theme,scale});
+  }
+  for(const {route,width,height,theme,scale} of cases) {
+    const page=await freshPage({viewport:{width,height},reducedMotion:'reduce'});
+    await page.addInitScript(({theme,scale})=>{localStorage.setItem('eleonora-appearance-v2',theme);sessionStorage.setItem('cathedral-construction-dismissed','yes');document.addEventListener('DOMContentLoaded',()=>document.documentElement.style.fontSize=`${scale*100}%`);},{theme,scale});
+    await page.goto(`${base}${route}.html`,{waitUntil:'domcontentloaded'});await page.reload({waitUntil:'domcontentloaded'});await page.evaluate(()=>document.fonts.ready);
+    if(route==='reading')await page.waitForFunction(()=>/\d/.test(document.querySelector('#sourceCount')?.textContent||''));
+    assert.equal(await page.locator('html').getAttribute('data-theme'),theme);
+    const nav=page.locator('.cnx-bottom-navigation-frame');
+    const geometry=await nav.evaluate(e=>{const frame=e.getBoundingClientRect();return {frame:frame.toJSON(),padding:parseFloat(getComputedStyle(document.body).paddingBottom),items:[...e.querySelectorAll(':scope>a,:scope>button')].filter(e=>e.checkVisibility()).map(e=>({label:e.textContent.trim(),rect:e.getBoundingClientRect().toJSON()}))};});
+    if(width<600) {
+      assert.deepEqual(geometry.items.map(i=>i.label),['Home','Atlas','Recipes','Learn','Rooms']);
+      assert.ok(Math.abs(geometry.frame.bottom-height)<1,'Compact frame remains anchored inside the viewport');
+      assert.ok(geometry.padding>=geometry.frame.height,'Document clearance contains the complete fixed frame');
+      for(const item of geometry.items){const r=item.rect;assert.ok(r.width>=48&&r.height>=48,'Compact target meets the project minimum');assert.ok(r.top>=geometry.frame.top&&r.bottom<=height&&r.left>=0&&r.right<=width,`Entire ${item.label} target stays inside its frame: ${JSON.stringify(r)}`);}
+    }else{
+      assert.equal(geometry.padding,0,'Expanded pages retain their existing bottom clearance');
+      assert.equal(geometry.frame.height,44,'Expanded navigation is unaffected by compact frame tokens');
+    }
+    assert.deepEqual((await nav.evaluate(auditTextContrast)).failures,[]);
+    const rooms=page.locator('#roomsButton'),r=await rooms.boundingBox();await rooms.click({position:{x:r.width/2,y:r.height-2}});
+    await page.waitForFunction(()=>document.querySelector('#roomsButton').getAttribute('aria-expanded')==='true');
+    assert.equal(await page.locator('#roomMenu a').first().evaluate(e=>e===document.activeElement),true);
+    await page.keyboard.press('Escape');assert.equal(await rooms.evaluate(e=>e===document.activeElement),true);
+    await rooms.press('Enter');await page.waitForFunction(()=>document.querySelector('#roomsButton').getAttribute('aria-expanded')==='true');await page.keyboard.press('Escape');
+    if(width===375)await page.screenshot({path:resolve(root,`.audit-artifacts/nav-frame-${route}-${theme}-${scale*100}.png`)});
+    const recipes=page.locator('.mobile-nav a[href="recipes.html"]'),recipeBounds=await recipes.boundingBox();await recipes.click({position:{x:recipeBounds.width/2,y:recipeBounds.height-2}});
+    await page.waitForURL('**/recipes.html');await page.waitForFunction(()=>document.querySelector('.mobile-nav a[href="recipes.html"]').getAttribute('aria-current')==='page');await page.evaluate(()=>document.fonts.ready);
+    if(width<600){
+      await page.evaluate(()=>{document.activeElement?.blur();scrollTo({top:1400,behavior:'instant'});});
+      const utility=page.locator('.back-to-top');
+      if(height===256){
+        await page.waitForFunction(()=>document.querySelector('.back-to-top').hasAttribute('data-viewport-clipped'));
+        assert.equal(await utility.isVisible(),false,'An optional utility yields when its full target cannot fit');
+        await page.screenshot({path:resolve(root,`.audit-artifacts/nav-frame-short-${theme}.png`)});
+        await page.setViewportSize({width,height:667});await utility.waitFor({state:'visible'});
+        assert.equal(await utility.getAttribute('data-viewport-clipped'),null,'The utility returns after viewport space is restored');
+      }else await utility.waitFor({state:'visible'});
+      const u=await utility.boundingBox(),n=await nav.boundingBox();assert.ok(u.y>=0&&u.y+u.height<n.y,'Page utility clears the complete navigation frame');
+      const footer=page.locator('.site-footer');await showFooter(page,footer);
+      assert.ok(await footer.evaluate(e=>e.getBoundingClientRect().bottom<=document.querySelector('.mobile-nav').getBoundingClientRect().top),'Document end remains above the navigation');
+    }
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    console.log(`PASS navigation frame ${route}/${width}x${height}/${theme}/${scale*100}%: full targets, Rooms edge/keyboard activation, Escape focus, Recipes navigation and clearances`);
+    await page.close();
+  }
+}
+
 async function checkBackToTopControl() {
   for(const route of ['learn','reading'])for(const width of [320,375,1440])for(const theme of ['light','dark','contrast'])for(const enlarged of [false,true]) {
     const page=await freshPage({viewport:{width,height:667},reducedMotion:'reduce'});
@@ -289,6 +343,7 @@ async function checkSharedFilters() {
 try{
   const bridgeVersion=createHash('sha256').update(await readFile(resolve(root,'assets/design-system/page-navigation.js'))).digest('hex').slice(0,12);
   assert.ok((await readFile(resolve(root,'index.html'),'utf8')).includes(`assets/design-system/page-navigation.js?v=${bridgeVersion}`),'The browser URL must change with generated control markup, independently of CSS');
+  await checkBottomNavigationFrame();
   await checkBackToTopControl();
   await checkMediaReservation();
   await checkSourcePaginationFocus();
