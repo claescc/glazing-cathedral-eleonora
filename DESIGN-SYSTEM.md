@@ -280,3 +280,10 @@ The compiled `cathedral-media.js` is generated and content-versioned by the norm
 Delayed-network regressions cover real landscape, portrait and square images, compact/expanded widths, all appearances and 200% root text. The existing browser geometry audit now checks contain/natural proportions rather than its obsolete cover/4:3 expectation, and the full-page audit runs it on every state. Slot-height stability is distinct from a measured field CLS score or a guarantee that every source of page movement has been resolved.
 
 Card composition excludes the atom from the legacy text-child margin rules. Its width fills the card content box; the existing card padding and separate text margins remain authoritative. The browser audit checks both content edges on Visual, Defect and Material cards, alongside natural image proportions. Image geometry is not made uniform to conceal the mismatch.
+
+
+### Shared return-to-top target · 3 December 2026
+
+The existing synchronous control bridge includes a pre-rendered React/Tailwind Button for Back to top. The global adapter consumes that markup; the shared `min-h-control` utility and injectable `--ui-control-height` token own its minimum height. Legacy paint/position rules remain during migration, but no longer override the height with 44px. This is the existing Button use case, not another scroll-control primitive. Existing reduced-motion, return focus, footer/modal visibility and focused-content overlap behaviour remain adapter-owned. Unfocused mobile content overlap remains a separately tracked placement issue (UI-016).
+
+The synchronous control bridge URL uses a hash of its generated JavaScript payload, independently of the embedded stylesheet version. A control-markup change therefore updates the browser cache key even when CSS is unchanged.

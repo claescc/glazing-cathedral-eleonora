@@ -1,10 +1,8 @@
 /* Shared page utility, independent of catalogue and lesson rendering. */
 (() => {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'back-to-top';
-  button.hidden = true;
-  button.innerHTML = '<span aria-hidden="true">↑</span> Back to top';
+  const template = document.createElement('template');
+  template.innerHTML = window.cathedralPageNavigation.backToTopButton;
+  const button = template.content.firstElementChild;
   document.body.append(button);
   const footer = document.querySelector('.site-footer');
   const modal = document.querySelector('#modal');

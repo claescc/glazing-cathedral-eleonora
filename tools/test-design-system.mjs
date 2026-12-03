@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {createServer} from 'node:http';
 import {readFile, mkdir, writeFile} from 'node:fs/promises';
 import {resolve, extname} from 'node:path';
@@ -88,6 +89,34 @@ async function showFooter(page,footer) {
     return rect.top<innerHeight&&rect.bottom>0&&document.querySelector('.back-to-top')?.hidden;
   });
 }
+async function checkBackToTopControl() {
+  for(const route of ['learn','reading'])for(const width of [320,375,1440])for(const theme of ['light','dark','contrast'])for(const enlarged of [false,true]) {
+    const page=await freshPage({viewport:{width,height:667},reducedMotion:'reduce'});
+    await page.addInitScript(theme=>{localStorage.setItem('eleonora-appearance-v2',theme);sessionStorage.setItem('cathedral-construction-dismissed','yes');},theme);
+    await page.goto(`${base}${route}.html`,{waitUntil:'domcontentloaded'});await page.reload({waitUntil:'domcontentloaded'});
+    await settlePageContent(page);
+    if(enlarged)await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+    await page.evaluate(()=>scrollTo({top:1400,behavior:'instant'}));
+    const button=page.locator('.back-to-top');await button.waitFor({state:'visible'});
+    assert.equal(await button.getAttribute('data-ui-component'),'button');
+    const bounds=await button.boundingBox();
+    assert.ok(bounds.width>=48&&bounds.height>=(enlarged?96:48),'The shared control target scales with its rem token');
+    assert.ok(bounds.x>=0&&bounds.x+bounds.width<=width,'The complete utility stays inside the viewport');
+    assert.deepEqual((await button.evaluate(auditTextContrast)).failures,[]);
+    if(width===375)await page.screenshot({path:resolve(root,`.audit-artifacts/backtop-${route}-${theme}-${enlarged?'200':'100'}.png`)});
+    // The newly reserved bottom edge must activate the native control as well.
+    await button.click({position:{x:bounds.width/2,y:bounds.height-2}});
+    await page.waitForFunction(()=>scrollY===0);
+    assert.equal(await page.locator('main h1, main h2, main').first().evaluate(e=>e===document.activeElement),true,'Return to top focuses the first visible main landmark or heading');
+    await button.waitFor({state:'hidden'});
+    await page.evaluate(()=>{document.activeElement?.blur();scrollTo({top:1400,behavior:'instant'});});await button.waitFor({state:'visible'});
+    await button.focus();await button.press('Enter');await page.waitForFunction(()=>scrollY===0);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    console.log(`PASS shared Back to top ${route}/${width}/${theme}/${enlarged?'200':'100'}%: scalable target, edge click, keyboard, heading focus and reflow`);
+    await page.close();
+  }
+}
+
 async function checkMediaReservation() {
   const targets=[
     {route:'materials',selector:'#materialsGrid cathedral-media',index:0,asset:'assets/glazes/tile_celadon.jpg'},
@@ -258,6 +287,9 @@ async function checkSharedFilters() {
   }
 }
 try{
+  const bridgeVersion=createHash('sha256').update(await readFile(resolve(root,'assets/design-system/page-navigation.js'))).digest('hex').slice(0,12);
+  assert.ok((await readFile(resolve(root,'index.html'),'utf8')).includes(`assets/design-system/page-navigation.js?v=${bridgeVersion}`),'The browser URL must change with generated control markup, independently of CSS');
+  await checkBackToTopControl();
   await checkMediaReservation();
   await checkSourcePaginationFocus();
   await checkSharedFilters();

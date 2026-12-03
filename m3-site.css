@@ -1229,7 +1229,6 @@ body > footer { padding-block: 1.25rem; border-top-width: 2px; }
   display: inline-flex;
   align-items: center;
   gap: .4rem;
-  min-height: 44px;
   padding: .5rem .85rem;
   border: 1px solid var(--md-sys-color-primary);
   border-radius: 12px;
