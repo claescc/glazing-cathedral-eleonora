@@ -335,6 +335,15 @@
     if (!element) return;
     element.focus({ preventScroll: true });
     element.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+    // A tall source card can be larger than the usable viewport. Keep its
+    // activation label above the fixed navigation after revealing the card.
+    const action = element.querySelector(".reading-page-action");
+    const frame = document.querySelector(".cnx-bottom-navigation-frame")?.getBoundingClientRect();
+    const bottom = frame?.height && frame.top > 0 && frame.bottom >= innerHeight ? frame.top : innerHeight;
+    if (action) {
+      const bounds = action.getBoundingClientRect();
+      if (bounds.bottom > bottom) window.scrollBy({ top: bounds.bottom - bottom, behavior: "instant" });
+    }
   }
   $("sourceMore").onclick = () => {
     const previous = $("sourceResults").querySelectorAll(".reading-book-group").length;
