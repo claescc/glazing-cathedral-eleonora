@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-01",
+  "updated": "2026-12-03",
   "scope": "Incremental teaching integration; does not certify complete library coverage",
   "entries": [
     {
@@ -45,6 +45,10 @@
         47,
         48,
         49,
+        50,
+        51,
+        52,
+        53,
         411
       ],
       "printedPage": null,
@@ -52,7 +56,7 @@
       "method": "Original PDF page rendered with Poppler and visually read; extracted text used only for discovery",
       "topic": "Technique-dependent carving stage and visible signs of wet, dry and suitable clay",
       "destination": "learn.html#carving-clay-readiness",
-      "nextReview": "Continue the remaining glazing-example captions from PDF page 50. Revisit deferred overviews during corresponding project reviews; indexing and visual review do not establish full teaching integration.",
+      "nextReview": "Begin the Geometric Carved Tile project from PDF page 53; its introduction was visually reviewed today but the project procedure remains unintegrated. Revisit deferred technique overviews with their corresponding projects.",
       "updates": [
         {
           "date": "2026-11-21",
@@ -171,6 +175,23 @@
           ],
           "addition": "Glaze selection for carving: matt transparency over coloured slip, breaking over raised relief, and caption-attributed body/layer examples.",
           "destination": "learn.html#carving-glaze-visibility"
+        },
+        {
+          "date": "2026-12-03",
+          "pdfPages": [
+            50,
+            51,
+            52
+          ],
+          "contextReviewedPdfPages": [
+            50,
+            51,
+            52,
+            53,
+            411
+          ],
+          "addition": "Glaze/body contrast, raw unglazed surface and diluted multi-coat pooling as separate caption-attributed examples, without inferred formula or firing result.",
+          "destination": "learn.html#carving-glaze-coverage"
         }
       ],
       "publicationDetails": {
@@ -217,12 +238,19 @@
           ],
           "status": "Visually reviewed; not converted into general firing guidance",
           "reason": "Carr reports firing conditions for her projects. This note focuses on glaze visibility and does not generalise those conditions to other clay/glaze systems."
+        },
+        {
+          "pdfPages": [
+            53
+          ],
+          "status": "Project introduction visually reviewed; procedure not yet reviewed or integrated",
+          "reason": "Next sequential review starts with the Geometric Carved Tile project; no project measurements or procedure added today."
         }
       ]
     }
   ],
   "inventoryCheck": {
-    "date": "2026-12-01",
+    "date": "2026-12-03",
     "scope": "Recursive .pdf filenames against exact catalogue relative paths; this is not a full byte/hash or semantic-coverage audit",
     "recursivePdfFiles": 110,
     "notMatchedByExactCatalogueFilename": [

@@ -84,6 +84,18 @@
       <li><strong>Body and lower layers:</strong> one caption identifies iron flecks visible through white glaze; another identifies copper slip and translucent white glaze over speckled black clay. These are attributed examples, not glaze formulas. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=48#source-library">Body-fleck example, PDF page 48 →</a> · <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=49#source-library">Layered example, PDF page 49 →</a>.</li></ul>
       <p>Source: Hilda Carr, <cite>Carve Your Clay</cite>, Quarry Books, first published 2020, “Notes on Glazing” and sample captions, PDF pages 44 and 46–49. Original synthesis; source pages visually checked 1 December 2026. Material and finish descriptions come from Carr’s text and captions. Printed page numbers are not established for these supplied pages. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=411#source-library">Publication details, PDF page 411 →</a>.</p>`;
     learning.append(glazing);
+    const coverage = document.createElement('article');
+    coverage.id = 'carving-glaze-coverage';
+    coverage.className = 'knowledge-paths';
+    coverage.innerHTML = `<h3>Read the surface: coverage, bare clay and pooling</h3>
+      <p>Carr’s final glazing samples distinguish three treatments of carved surfaces:</p>
+      <ul><li><strong>Contrast with the body:</strong> her gloss-white example is captioned as contrasting with black clay. The body colour is part of the surface effect. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=50#source-library">White-on-black sample, PDF page 50 →</a>.</li>
+      <li><strong>Leave the surface bare:</strong> the next sample is identified as raw, unglazed clay. Read it as an example of the clay surface itself; the caption does not establish a fired result. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=51#source-library">Unglazed sample, PDF page 51 →</a>.</li>
+      <li><strong>Collect glaze in the cuts:</strong> Carr identifies a diluted white glaze built up in multiple coats and pooling in the carved depressions. This adds an application example to <a href="#carving-glaze-visibility">the earlier note about emphasising recesses</a>. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=52#source-library">Pooling sample, PDF page 52 →</a>.</li></ul>
+      <p>These are separate captioned samples. Carr supplies no glaze formula, dilution ratio or coat count on these pages.</p>
+      <p>Source: Hilda Carr, <cite>Carve Your Clay</cite>, Quarry Books, first published 2020, glazing sample captions, PDF pages 50–52. Original synthesis; source pages visually checked 3 December 2026. Printed page numbers and an edition number are not established for these supplied pages. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=411#source-library">Publication details, PDF page 411 →</a>.</p>`;
+    learning.append(coverage);
+
 
 
 
