@@ -294,7 +294,14 @@ async function checkKnowledgeDeepLinks() {
       await page.addInitScript(theme=>{localStorage.setItem('eleonora-appearance-v2',theme);sessionStorage.setItem('cathedral-construction-dismissed','yes')},theme);
       await page.goto(`${base}learn.html`,{waitUntil:'load'});
       await page.goto(`${base}learn.html#carving-tile-handling`,{waitUntil:'load'});await page.reload({waitUntil:'load'});await settlePageContent(page);
+      try {
       await page.waitForFunction(()=>{const h=document.querySelector('#carving-tile-handling h3');if(!h)return false;const r=h.getBoundingClientRect();return r.top>=0&&r.bottom<innerHeight-100&&h.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))});
+      } catch(error) {
+        await mkdir(resolve(root,'.audit-artifacts'),{recursive:true});
+        await page.screenshot({path:resolve(root,`.audit-artifacts/knowledge-fragment-${width}-${theme}-failure.png`)});
+        console.error('KNOWLEDGE_FRAGMENT_DIAGNOSTIC',JSON.stringify(await page.evaluate(()=>{const h=document.querySelector('#carving-tile-handling h3'),r=h?.getBoundingClientRect(),hit=r&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {hash:location.hash,scrollY,viewport:{width:innerWidth,height:innerHeight},heading:r?.toJSON(),hit:hit&&{tag:hit.tagName,id:hit.id,className:String(hit.className),text:hit.textContent?.slice(0,160)},fonts:document.fonts.status}})));
+        throw error;
+      }
       assert.deepEqual((await page.locator('#carving-tile-handling').evaluate(auditTextContrast)).failures,[]);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
       const before=await page.evaluate(()=>scrollY);await page.mouse.wheel(0,-200);
