@@ -292,6 +292,13 @@ async function checkKnowledgeDeepLinks() {
     const errors=[];page.on("pageerror",error=>errors.push(error.message));
     try {
       await page.addInitScript(theme=>{localStorage.setItem('eleonora-appearance-v2',theme);sessionStorage.setItem('cathedral-construction-dismissed','yes')},theme);
+      await page.addInitScript(()=>{
+        window.__knowledgeEntryTrace=[];
+        const trace=value=>{if(window.__knowledgeEntryTrace.length<40)window.__knowledgeEntryTrace.push({...value,hash:location.hash,y:scrollY})};
+        for(const type of ['hashchange','pageshow','load','pagehide','wheel','pointerdown','keydown','touchstart'])window.addEventListener(type,()=>trace({event:type}),{capture:true,passive:true});
+        const scroll=Element.prototype.scrollIntoView;
+        Element.prototype.scrollIntoView=function(...args){trace({event:'scrollIntoView',id:this.id});const result=scroll.apply(this,args);trace({event:'afterScrollIntoView',id:this.id,top:this.getBoundingClientRect().top});return result};
+      });
       await page.goto(`${base}learn.html`,{waitUntil:'load'});
       await page.goto(`${base}learn.html#carving-tile-handling`,{waitUntil:'load'});await page.reload({waitUntil:'load'});await settlePageContent(page);
       try {
@@ -299,7 +306,7 @@ async function checkKnowledgeDeepLinks() {
       } catch(error) {
         await mkdir(resolve(root,'.audit-artifacts'),{recursive:true});
         await page.screenshot({path:resolve(root,`.audit-artifacts/knowledge-fragment-${width}-${theme}-failure.png`)});
-        console.error('KNOWLEDGE_FRAGMENT_DIAGNOSTIC',JSON.stringify(await page.evaluate(()=>{const h=document.querySelector('#carving-tile-handling h3'),r=h?.getBoundingClientRect(),hit=r&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {hash:location.hash,scrollY,viewport:{width:innerWidth,height:innerHeight},heading:r?.toJSON(),hit:hit&&{tag:hit.tagName,id:hit.id,className:String(hit.className),text:hit.textContent?.slice(0,160)},fonts:document.fonts.status}})));
+        console.error('KNOWLEDGE_FRAGMENT_DIAGNOSTIC',JSON.stringify(await page.evaluate(()=>{const h=document.querySelector('#carving-tile-handling h3'),r=h?.getBoundingClientRect(),hit=r&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {hash:location.hash,scrollY,viewport:{width:innerWidth,height:innerHeight},heading:r?.toJSON(),hit:hit&&{tag:hit.tagName,id:hit.id,className:String(hit.className),text:hit.textContent?.slice(0,160)},fonts:document.fonts.status,trace:window.__knowledgeEntryTrace}})));
         throw error;
       }
       assert.deepEqual((await page.locator('#carving-tile-handling').evaluate(auditTextContrast)).failures,[]);
