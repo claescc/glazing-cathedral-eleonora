@@ -96,6 +96,18 @@
       <p>Source: Hilda Carr, <cite>Carve Your Clay</cite>, Quarry Books, first published 2020, glazing sample captions, PDF pages 50–52. Original synthesis; source pages visually checked 3 December 2026. Printed page numbers and an edition number are not established for these supplied pages. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=411#source-library">Publication details, PDF page 411 →</a>.</p>`;
     learning.append(coverage);
 
+    const tile = document.createElement('article');
+    tile.id = 'carving-tile-handling';
+    tile.className = 'knowledge-paths';
+    tile.innerHTML = `<h3>Carved tiles: support the slab and plan the quiet areas</h3>
+      <p>In her Geometric Carved Tile project, Carr connects preparation with the way a flat piece dries and the way several tiles read together.</p>
+      <ul><li><strong>Choose the clay for the form:</strong> Carr recommends a body intended for hand-building because flat tiles can warp. This is her project-specific material choice. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=54#source-library">Clay choice, PDF page 54 →</a>.</li>
+      <li><strong>Move the support, rather than peeling the slab:</strong> roll on a board that can be moved with the clay still on it. Carr advises keeping handling to a minimum during drying and drying slowly beneath plastic. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=54#source-library">Handling and drying, PDF page 54 →</a>.</li>
+      <li><strong>Design the uncarved area too:</strong> Carr uses plain portions to give a group of tiles visual structure. Her example combines carved and plain areas with glazed and unglazed surfaces; the caption leaves that combination to the maker. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=56#source-library">Composition example, PDF page 56 →</a>.</li></ul>
+      <p>Source: Hilda Carr, <cite>Carve Your Clay</cite>, Quarry Books, first published 2020, “Geometric Carved Tile”, PDF pages 53–56. Original synthesis; source pages visually checked 4 December 2026. This note covers preparation and composition, not the complete project procedure. Printed page numbers and an edition number are not established for these supplied pages. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=411#source-library">Publication details, PDF page 411 →</a>.</p>`;
+    learning.append(tile);
+
+
 
 
 

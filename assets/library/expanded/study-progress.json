@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "scope": "Incremental teaching integration; does not certify complete library coverage",
   "entries": [
     {
@@ -49,6 +49,10 @@
         51,
         52,
         53,
+        54,
+        55,
+        56,
+        57,
         411
       ],
       "printedPage": null,
@@ -56,7 +60,7 @@
       "method": "Original PDF page rendered with Poppler and visually read; extracted text used only for discovery",
       "topic": "Technique-dependent carving stage and visible signs of wet, dry and suitable clay",
       "destination": "learn.html#carving-clay-readiness",
-      "nextReview": "Begin the Geometric Carved Tile project from PDF page 53; its introduction was visually reviewed today but the project procedure remains unintegrated. Revisit deferred technique overviews with their corresponding projects.",
+      "nextReview": "Continue from PDF page 57, Forming, in the Geometric Carved Tile project. Page 57 visually reviewed; procedure remains unintegrated.",
       "updates": [
         {
           "date": "2026-11-21",
@@ -192,6 +196,25 @@
           ],
           "addition": "Glaze/body contrast, raw unglazed surface and diluted multi-coat pooling as separate caption-attributed examples, without inferred formula or firing result.",
           "destination": "learn.html#carving-glaze-coverage"
+        },
+        {
+          "date": "2026-12-04",
+          "pdfPages": [
+            53,
+            54,
+            55,
+            56
+          ],
+          "contextReviewedPdfPages": [
+            53,
+            54,
+            55,
+            56,
+            57,
+            411
+          ],
+          "addition": "Project-specific clay choice, supported slab handling and slow drying; composition using uncarved areas and varied surface treatment. No complete procedure or firing schedule inferred.",
+          "destination": "learn.html#carving-tile-handling"
         }
       ],
       "publicationDetails": {
@@ -241,16 +264,16 @@
         },
         {
           "pdfPages": [
-            53
+            57
           ],
-          "status": "Project introduction visually reviewed; procedure not yet reviewed or integrated",
-          "reason": "Next sequential review starts with the Geometric Carved Tile project; no project measurements or procedure added today."
+          "status": "Project preparation and composition integrated through PDF page 56; forming procedure not integrated",
+          "reason": "Continue with forming instructions at PDF page 57."
         }
       ]
     }
   ],
   "inventoryCheck": {
-    "date": "2026-12-03",
+    "date": "2026-12-04",
     "scope": "Recursive .pdf filenames against exact catalogue relative paths; this is not a full byte/hash or semantic-coverage audit",
     "recursivePdfFiles": 110,
     "notMatchedByExactCatalogueFilename": [
