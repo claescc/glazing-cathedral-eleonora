@@ -538,3 +538,5 @@ The component preview exposed a second shared composition defect (UI-014). Canon
 ## 4 December 2026 · Yielded notice hit area
 
 CI for d351e751 found that a yielded floating Notice label was hidden but its host still intercepted the source action hit test at 320px. The focus-overlap attribute was present. The shared floating host now passes pointer events through; its visible label and dialog explicitly retain pointer interaction. Existing Notice keyboard, dismissal and dialog checks remain required. This is separate from the still-open unfocused-content placement issue UI-016.
+
+- Canonical cold entry to the new knowledge fragment left its heading below the 900px viewport after route construction. Initial knowledge fragments are now restored after load and font readiness, provided the visitor has not changed the fragment. Six compact/expanded theme checks cover cold deep-link entry.

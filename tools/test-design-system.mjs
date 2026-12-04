@@ -286,6 +286,20 @@ async function checkSourcePaginationFocus() {
     await page.close();
   }
 }
+async function checkKnowledgeDeepLinks() {
+  for(const width of [375,1440]) for(const theme of ['light','dark','contrast']) {
+    const page=await freshPage({viewport:{width,height:900}});
+    try {
+      await page.addInitScript(theme=>{localStorage.setItem('eleonora-appearance-v2',theme);sessionStorage.setItem('cathedral-construction-dismissed','yes')},theme);
+      await page.goto(`${base}learn.html#carving-tile-handling`,{waitUntil:'load'});await page.reload({waitUntil:'load'});await settlePageContent(page);
+      await page.waitForFunction(()=>{const h=document.querySelector('#carving-tile-handling h3');if(!h)return false;const r=h.getBoundingClientRect();return r.top>=0&&r.bottom<innerHeight-100&&h.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))});
+      assert.deepEqual((await page.locator('#carving-tile-handling').evaluate(auditTextContrast)).failures,[]);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      console.log(`PASS knowledge fragment ${width}/${theme}: requested lesson heading visible after cold reload`);
+    } finally {await page.close();}
+  }
+}
+
 async function checkSharedFilters() {
   for(const width of [320,375,700,1024,1440]) for(const theme of ['light','dark','contrast']) for(const room of ['atlas','reading']) {
     if((width===700||width===1024)&&room==='atlas')continue;
@@ -354,6 +368,7 @@ try{
   await checkBackToTopControl();
   await checkMediaReservation();
   await checkSourcePaginationFocus();
+  await checkKnowledgeDeepLinks();
   await checkSharedFilters();
   const shellEvidence=resolve(root,'.audit-artifacts');await mkdir(shellEvidence,{recursive:true});
   // A failed icon-font download must not replace navigation with clipped ligatures.

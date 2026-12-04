@@ -146,4 +146,16 @@
       document.getElementById(room)?.append(link);
     }
   });
+  // Initial fragments can resolve before the route finishes constructing its lessons.
+  const requestedHash = location.hash;
+  const revealRequestedKnowledge = async () => {
+    await document.fonts.ready;
+    if (!requestedHash || location.hash !== requestedHash) return;
+    let id;
+    try { id = decodeURIComponent(requestedHash.slice(1)); } catch { return; }
+    const target = document.getElementById(id);
+    if (target?.classList.contains('knowledge-paths')) target.scrollIntoView({ block: 'start', behavior: 'instant' });
+  };
+  if (document.readyState === 'complete') revealRequestedKnowledge();
+  else window.addEventListener('load', revealRequestedKnowledge, { once: true });
 })();
