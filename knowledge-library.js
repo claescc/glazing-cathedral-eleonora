@@ -154,14 +154,18 @@
   const requestedKnowledge = requestedId ? document.getElementById(requestedId) : null;
   if (requestedKnowledge?.classList.contains('knowledge-paths')) {
     let stopped = false, frame = 0;
-    const inputs = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'hashchange', 'pagehide'];
+    const previousRestoration = history.scrollRestoration;
+    history.scrollRestoration = 'manual';
+    const inputs = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'pagehide'];
     const stop = () => {
       stopped = true;
+      history.scrollRestoration = previousRestoration;
       cancelAnimationFrame(frame);
       resize.disconnect();
       inputs.forEach(type => window.removeEventListener(type, stop, true));
       window.removeEventListener('load', reveal);
       window.removeEventListener('pageshow', reveal);
+      window.removeEventListener('hashchange', reveal);
     };
     const reveal = () => {
       if (stopped) return;
@@ -176,6 +180,7 @@
     inputs.forEach(type => window.addEventListener(type, stop, { capture: true, passive: true }));
     window.addEventListener('load', reveal, { once: true });
     window.addEventListener('pageshow', reveal, { once: true });
+    window.addEventListener('hashchange', reveal);
     document.fonts.ready.then(reveal);
     reveal();
   }

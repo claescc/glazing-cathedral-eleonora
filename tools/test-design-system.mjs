@@ -293,7 +293,7 @@ async function checkKnowledgeDeepLinks() {
     try {
       await page.addInitScript(theme=>{localStorage.setItem('eleonora-appearance-v2',theme);sessionStorage.setItem('cathedral-construction-dismissed','yes')},theme);
       await page.addInitScript(()=>{
-        window.__knowledgeEntryTrace=[];
+        window.__knowledgeEntryTrace=[];window.__knowledgeInitialRestoration=history.scrollRestoration;
         const trace=value=>{if(window.__knowledgeEntryTrace.length<40)window.__knowledgeEntryTrace.push({...value,hash:location.hash,y:scrollY})};
         for(const type of ['hashchange','pageshow','load','pagehide','wheel','pointerdown','keydown','touchstart'])window.addEventListener(type,()=>trace({event:type}),{capture:true,passive:true});
         const scroll=Element.prototype.scrollIntoView;
@@ -314,6 +314,7 @@ async function checkKnowledgeDeepLinks() {
       const before=await page.evaluate(()=>scrollY);await page.mouse.wheel(0,-200);
       await page.waitForFunction(y=>scrollY<y-50,before);
       await page.evaluate(()=>new Promise(resolve=>{let y=scrollY,stable=0;const check=()=>{if(scrollY===y)stable++;else {y=scrollY;stable=0}if(stable>=3)resolve();else requestAnimationFrame(check)};requestAnimationFrame(check)}));
+      assert.equal(await page.evaluate(()=>history.scrollRestoration===window.__knowledgeInitialRestoration),true,'Native history policy returns after visitor input');
       const after=await page.locator('#carving-tile-handling h3').evaluate(e=>e.getBoundingClientRect().top);
       await page.evaluate(()=>{const marker=document.createElement('div');marker.style.height='100px';document.body.append(marker)});
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
