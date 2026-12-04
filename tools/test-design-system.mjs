@@ -295,7 +295,13 @@ async function checkKnowledgeDeepLinks() {
       await page.waitForFunction(()=>{const h=document.querySelector('#carving-tile-handling h3');if(!h)return false;const r=h.getBoundingClientRect();return r.top>=0&&r.bottom<innerHeight-100&&h.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))});
       assert.deepEqual((await page.locator('#carving-tile-handling').evaluate(auditTextContrast)).failures,[]);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-      console.log(`PASS knowledge fragment ${width}/${theme}: requested lesson heading visible after cold reload`);
+      const before=await page.evaluate(()=>scrollY);await page.mouse.wheel(0,-200);
+      await page.waitForFunction(y=>scrollY<y-50,before);
+      const after=await page.evaluate(()=>scrollY);
+      await page.evaluate(()=>{const marker=document.createElement('div');marker.style.height='100px';document.body.append(marker)});
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      assert.ok(Math.abs((await page.evaluate(()=>scrollY))-after)<2,'Visitor scrolling is retained after later layout changes');
+      console.log(`PASS knowledge fragment ${width}/${theme}: requested heading visible; visitor scrolling retained after layout changes`);
     } finally {await page.close();}
   }
 }
@@ -364,11 +370,11 @@ async function checkSharedFilters() {
 try{
   const bridgeVersion=createHash('sha256').update(await readFile(resolve(root,'assets/design-system/page-navigation.js'))).digest('hex').slice(0,12);
   assert.ok((await readFile(resolve(root,'index.html'),'utf8')).includes(`assets/design-system/page-navigation.js?v=${bridgeVersion}`),'The browser URL must change with generated control markup, independently of CSS');
+  await checkKnowledgeDeepLinks();
   await checkBottomNavigationFrame();
   await checkBackToTopControl();
   await checkMediaReservation();
   await checkSourcePaginationFocus();
-  await checkKnowledgeDeepLinks();
   await checkSharedFilters();
   const shellEvidence=resolve(root,'.audit-artifacts');await mkdir(shellEvidence,{recursive:true});
   // A failed icon-font download must not replace navigation with clipped ligatures.

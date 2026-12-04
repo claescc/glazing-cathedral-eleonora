@@ -146,16 +146,37 @@
       document.getElementById(room)?.append(link);
     }
   });
-  // Initial fragments can resolve before the route finishes constructing its lessons.
+  // Keep the requested lesson aligned while asynchronous route layout settles.
+  // Stop on visitor input so subsequent reading and navigation remain theirs.
   const requestedHash = location.hash;
-  const revealRequestedKnowledge = async () => {
-    await document.fonts.ready;
-    if (!requestedHash || location.hash !== requestedHash) return;
-    let id;
-    try { id = decodeURIComponent(requestedHash.slice(1)); } catch { return; }
-    const target = document.getElementById(id);
-    if (target?.classList.contains('knowledge-paths')) target.scrollIntoView({ block: 'start', behavior: 'instant' });
-  };
-  if (document.readyState === 'complete') revealRequestedKnowledge();
-  else window.addEventListener('load', revealRequestedKnowledge, { once: true });
+  let requestedId;
+  try { requestedId = decodeURIComponent(requestedHash.slice(1)); } catch {}
+  const requestedKnowledge = requestedId && document.getElementById(requestedId);
+  if (requestedKnowledge?.classList.contains('knowledge-paths')) {
+    let stopped = false, frame = 0;
+    const inputs = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'hashchange', 'pagehide'];
+    const stop = () => {
+      stopped = true;
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      inputs.forEach(type => window.removeEventListener(type, stop, true));
+      window.removeEventListener('load', reveal);
+      window.removeEventListener('pageshow', reveal);
+    };
+    const reveal = () => {
+      if (stopped) return;
+      if (location.hash !== requestedHash) return stop();
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (!stopped) requestedKnowledge.scrollIntoView({ block: 'start', behavior: 'instant' });
+      });
+    };
+    const resize = new ResizeObserver(reveal);
+    resize.observe(document.body);
+    inputs.forEach(type => window.addEventListener(type, stop, { capture: true, passive: true }));
+    window.addEventListener('load', reveal, { once: true });
+    window.addEventListener('pageshow', reveal, { once: true });
+    document.fonts.ready.then(reveal);
+    reveal();
+  }
 })();
