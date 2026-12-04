@@ -289,18 +289,23 @@ async function checkSourcePaginationFocus() {
 async function checkKnowledgeDeepLinks() {
   for(const width of [375,1440]) for(const theme of ['light','dark','contrast']) {
     const page=await freshPage({viewport:{width,height:900}});
+    const errors=[];page.on("pageerror",error=>errors.push(error.message));
     try {
       await page.addInitScript(theme=>{localStorage.setItem('eleonora-appearance-v2',theme);sessionStorage.setItem('cathedral-construction-dismissed','yes')},theme);
+      await page.goto(`${base}learn.html`,{waitUntil:'load'});
       await page.goto(`${base}learn.html#carving-tile-handling`,{waitUntil:'load'});await page.reload({waitUntil:'load'});await settlePageContent(page);
       await page.waitForFunction(()=>{const h=document.querySelector('#carving-tile-handling h3');if(!h)return false;const r=h.getBoundingClientRect();return r.top>=0&&r.bottom<innerHeight-100&&h.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))});
       assert.deepEqual((await page.locator('#carving-tile-handling').evaluate(auditTextContrast)).failures,[]);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
       const before=await page.evaluate(()=>scrollY);await page.mouse.wheel(0,-200);
       await page.waitForFunction(y=>scrollY<y-50,before);
-      const after=await page.evaluate(()=>scrollY);
+      await page.evaluate(()=>new Promise(resolve=>{let y=scrollY,stable=0;const check=()=>{if(scrollY===y)stable++;else {y=scrollY;stable=0}if(stable>=3)resolve();else requestAnimationFrame(check)};requestAnimationFrame(check)}));
+      const after=await page.locator('#carving-tile-handling h3').evaluate(e=>e.getBoundingClientRect().top);
       await page.evaluate(()=>{const marker=document.createElement('div');marker.style.height='100px';document.body.append(marker)});
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-      assert.ok(Math.abs((await page.evaluate(()=>scrollY))-after)<2,'Visitor scrolling is retained after later layout changes');
+      const retained=await page.locator('#carving-tile-handling h3').evaluate(e=>e.getBoundingClientRect().top);
+      assert.ok(Math.abs(retained-after)<2&&retained>100,`Visitor position is retained after layout changes: heading ${after} → ${retained}`);
+      assert.deepEqual(errors,[],"Plain entry and fragment entry have no runtime errors");
       console.log(`PASS knowledge fragment ${width}/${theme}: requested heading visible; visitor scrolling retained after layout changes`);
     } finally {await page.close();}
   }

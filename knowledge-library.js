@@ -151,7 +151,7 @@
   const requestedHash = location.hash;
   let requestedId;
   try { requestedId = decodeURIComponent(requestedHash.slice(1)); } catch {}
-  const requestedKnowledge = requestedId && document.getElementById(requestedId);
+  const requestedKnowledge = requestedId ? document.getElementById(requestedId) : null;
   if (requestedKnowledge?.classList.contains('knowledge-paths')) {
     let stopped = false, frame = 0;
     const inputs = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'hashchange', 'pagehide'];
