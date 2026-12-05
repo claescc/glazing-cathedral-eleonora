@@ -1881,14 +1881,25 @@ all("#bookFilters button").forEach(
 render();
 
 const mobileNavLinks = all(".mobile-nav a");
+// Keep exact page identity separate from the visible primary section.
 function setMobileNav(id) {
-  mobileNavLinks.forEach((a) => {
-    const on = a.dataset.navSection === id;
-    a.classList.toggle("active", on);
-    on
-      ? a.setAttribute("aria-current", "page")
-      : a.removeAttribute("aria-current");
-  });
+  const exact = mobileNavLinks.find(a => a.dataset.navSection === id);
+  const parent = id === "layering"
+    ? mobileNavLinks.find(a => a.dataset.navSection === "recipes")
+    : document.getElementById("roomsButton");
+  const visibleDestination = exact?.checkVisibility() ? exact : parent;
+  const pageName = document.querySelector("#roomMenu a[aria-current='page']")?.textContent.trim()
+    || exact?.textContent.trim() || document.title.split(" · ")[0];
+  for (const item of [...mobileNavLinks, document.getElementById("roomsButton")]) {
+    const on = item === visibleDestination;
+    item.classList.toggle("active", on);
+    // Distinguish an exact page from its visible parent section.
+    if (on) item.setAttribute("aria-current", item.getAttribute("href") === `${currentPage === "home" ? "index" : currentPage}.html` ? "page" : "location");
+    else item.removeAttribute("aria-current");
+    if (on && item.getAttribute("href") !== `${currentPage === "home" ? "index" : currentPage}.html`) {
+      item.setAttribute("aria-label", `${item.textContent.trim()}, current section: ${pageName}`);
+    } else item.removeAttribute("aria-label");
+  }
 }
 const currentPage = document.body.dataset.page || "home";
 all(".atlas-navigation a").forEach(a => {
@@ -1908,22 +1919,7 @@ if (tributeVideoPlay) tributeVideoPlay.addEventListener("click", () => {
   videoContainer.replaceChildren(frame);
   tributeVideoPlay.hidden = true;
 });
-setMobileNav(({ home: "top", learn: "path", "glaze-families": "atlas", tribute: "masters" })[currentPage] || currentPage);
-mobileNavLinks.forEach((a) =>
-  a.addEventListener("click", () => setMobileNav(a.dataset.navSection)),
-);
-if (currentPage === "home" && "IntersectionObserver" in window) {
-  const navObserver = new IntersectionObserver(
-    (entries) => {
-      const visible = entries
-        .filter((e) => e.isIntersecting)
-        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-      if (visible) setMobileNav(visible.target.id);
-    },
-    { rootMargin: "-15% 0px -70% 0px", threshold: [0, 0.1, 0.25] },
-  );
-  ["top", "atlas", "recipes", "path", "notebook"].forEach((id) => {
-    const section = document.getElementById(id);
-    if (section) navObserver.observe(section);
-  });
-}
+const currentNavSection = ({ home: "top", learn: "path", "glaze-families": "atlas", tribute: "masters" })[currentPage] || currentPage;
+setMobileNav(currentNavSection);
+// The expanded shell exposes Masters directly; compact navigation groups it under Rooms.
+matchMedia("(max-width: 599px)").addEventListener("change", () => setMobileNav(currentNavSection));

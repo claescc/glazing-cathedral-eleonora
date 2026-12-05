@@ -128,3 +128,11 @@ dialog.cnx-notice.cnx-card{position:fixed;inset:0}
 }
 
 .cnx-bottom-navigation-utility[data-viewport-clipped] { visibility:hidden; }
+
+/* Current primary section: shared by route links and the Rooms disclosure. */
+body[data-page] .mobile-nav .active > b { font-weight: 700; }
+body[data-page] .mobile-nav #roomsButton.active {
+  color: var(--v2-accent);
+  background: var(--v2-card);
+  box-shadow: inset 0 -3px 0 currentColor;
+}

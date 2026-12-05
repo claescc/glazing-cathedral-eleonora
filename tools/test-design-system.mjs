@@ -86,8 +86,56 @@ async function showFooter(page,footer) {
   // Require both real footer intersection and the resulting utility state.
   await page.waitForFunction(()=>{
     const rect=document.querySelector('.site-footer').getBoundingClientRect();
-    return rect.top<innerHeight&&rect.bottom>0&&document.querySelector('.back-to-top')?.hidden;
+    const notice=document.querySelector('#constructionNotice');
+    const label=notice?.shadowRoot?.querySelector('.cnx-label-group');
+    const noticeYielded=!notice||notice.hidden||(label&&getComputedStyle(label).visibility==='hidden');
+    return rect.top<innerHeight&&rect.bottom>0&&document.querySelector('.back-to-top')?.hidden&&noticeYielded;
   });
+}
+async function checkFooterLinks() {
+  for(const theme of ['light','dark','contrast'])for(const dismissed of [false,true]) {
+    const page=await freshPage({viewport:{width:375,height:900}});
+    await page.addInitScript(({theme,dismissed})=>{localStorage.setItem('eleonora-appearance-v2',theme);sessionStorage.setItem('cathedral-construction-seen','yes');if(dismissed)sessionStorage.setItem('cathedral-construction-dismissed','yes');},{theme,dismissed});
+    await page.goto(`${base}index.html`,{waitUntil:'domcontentloaded'});await page.reload({waitUntil:'domcontentloaded'});
+    await settlePageContent(page);await showFooter(page,page.locator('.site-footer'));
+    const links=page.locator('.site-footer .footer-links a');
+    for(const link of await links.all()) {const hit=await link.evaluate(e=>{const r=e.getBoundingClientRect(),at=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {reachable:e.contains(at),label:e.textContent,bounds:r.toJSON(),hit:at?.outerHTML?.slice(0,250)};});assert.ok(hit.reachable,`${theme}/${dismissed}: footer link ${JSON.stringify(hit)}`);}
+    await page.locator('.site-footer a[href="reading.html"]').click();await page.waitForURL(/reading.html$/);
+    assert.equal(await page.locator('body').getAttribute('data-page'),'reading');
+    await page.close();
+  }
+  console.log('PASS 6 footer notice states: every link hit-tested, Reading Room navigation activated');
+}
+async function checkPrimaryNavigation(page, route, width) {
+  const expected = ({index:'Home',atlas:'Atlas','glaze-families':'Atlas',recipes:'Recipes',layering:'Recipes',learn:'Learn',masters:width>599?'Hall of Masters':'Rooms',tribute:width>599?'Hall of Masters':'Rooms'})[route] || 'Rooms';
+  const state = await page.locator('.mobile-nav').evaluate(nav => {
+    const visible = [...nav.children].filter(e => e.checkVisibility());
+    return {visibleCurrent:visible.filter(e=>e.hasAttribute('aria-current')).length,active:visible.filter(e => e.classList.contains('active')).map(e => e.textContent.trim()), current:[...nav.querySelectorAll('[aria-current="page"]')].map(e=>e.getAttribute('href'))};
+  });
+  assert.deepEqual(state.active,[expected],`${route}/${width}: exactly one visible primary section`);
+  assert.equal(state.visibleCurrent,1,`${route}/${width}: expose one current primary item`);
+  assert.ok(state.current.every(href => href === `${route}.html`),'Only the actual document link can be current page');
+  if(expected==='Rooms') {
+    const rooms=page.locator('#roomsButton');
+    assert.match(await rooms.getAttribute('aria-label'),/current section:/);
+    assert.equal(await rooms.getAttribute('aria-current'),'location','The parent section is current location, not the current document');
+    await rooms.focus();await rooms.press('Enter');
+    const current=page.locator('#roomMenu a[aria-current="page"]');
+    assert.equal(await current.count(),1);
+    assert.equal(await current.getAttribute('href'),`${route}.html`);
+    await page.keyboard.press('Escape');await rooms.evaluate(e=>e.blur());
+  }
+}
+async function checkPrimaryNavigationStates() {
+  for(const route of ['index','reading','layering','masters'])for(const width of [375,1440])for(const theme of ['light','dark','contrast']) {
+    const page=await freshPage({viewport:{width,height:667}});
+    await page.addInitScript(theme=>{localStorage.setItem('eleonora-appearance-v2',theme);sessionStorage.setItem('cathedral-construction-dismissed','yes');},theme);
+    await page.goto(`${base}${route}.html`,{waitUntil:'domcontentloaded'});await page.reload({waitUntil:'domcontentloaded'});
+    await checkPrimaryNavigation(page,route,width);
+    if(route==='masters') {const other=width===375?1440:375;await page.setViewportSize({width:other,height:667});await page.waitForTimeout(100);await checkPrimaryNavigation(page,route,other);}
+    await page.close();
+  }
+  console.log('PASS 24 primary-navigation states, with responsive Masters state changes');
 }
 async function checkBottomNavigationFrame() {
   const cases=[];
@@ -390,6 +438,8 @@ async function checkSharedFilters() {
 try{
   const bridgeVersion=createHash('sha256').update(await readFile(resolve(root,'assets/design-system/page-navigation.js'))).digest('hex').slice(0,12);
   assert.ok((await readFile(resolve(root,'index.html'),'utf8')).includes(`assets/design-system/page-navigation.js?v=${bridgeVersion}`),'The browser URL must change with generated control markup, independently of CSS');
+  await checkFooterLinks();
+  await checkPrimaryNavigationStates();
   await checkKnowledgeDeepLinks();
   await checkBottomNavigationFrame();
   await checkBackToTopControl();
@@ -924,6 +974,7 @@ try{
         await page.reload({waitUntil:'domcontentloaded'});
         await page.waitForTimeout(450);
         assert.equal(await page.locator('html').getAttribute('data-theme'),theme);
+        await checkPrimaryNavigation(page,route,width);
         let stateHeight,captureHeight,capture;
         for(let attempt=0;attempt<3;attempt++) {
           await settlePageContent(page);
