@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04",
+  "updated": "2026-12-05",
   "scope": "Incremental teaching integration; does not certify complete library coverage",
   "entries": [
     {
@@ -53,14 +53,17 @@
         55,
         56,
         57,
+        58,
+        59,
+        60,
         411
       ],
       "printedPage": null,
       "editionYear": 2020,
       "method": "Original PDF page rendered with Poppler and visually read; extracted text used only for discovery",
-      "topic": "Technique-dependent carving stage and visible signs of wet, dry and suitable clay",
+      "topic": "Incremental carving readiness, tool and forming choices, glaze visibility, and geometric-tile preparation",
       "destination": "learn.html#carving-clay-readiness",
-      "nextReview": "Continue from PDF page 57, Forming, in the Geometric Carved Tile project. Page 57 visually reviewed; procedure remains unintegrated.",
+      "nextReview": "Continue from PDF page 61 in the Geometric Carved Tile forming sequence. Template construction and initial slab preparation through PDF page 60 are integrated; remaining forming, carving and finishing stages are not claimed as covered.",
       "updates": [
         {
           "date": "2026-11-21",
@@ -215,6 +218,22 @@
           ],
           "addition": "Project-specific clay choice, supported slab handling and slow drying; composition using uncarved areas and varied surface treatment. No complete procedure or firing schedule inferred.",
           "destination": "learn.html#carving-tile-handling"
+        },
+        {
+          "date": "2026-12-05",
+          "pdfPages": [
+            57,
+            58,
+            59,
+            60
+          ],
+          "addition": "Cardboard hexagon layout with a fixed compass opening; separate project-specific 1.25 cm slab preparation, guides and rolling directions. No complete tile procedure inferred.",
+          "destination": "learn.html#carving-tile-template",
+          "numericalVerification": {
+            "pdfPage": 60,
+            "sourceMetricThickness": "1.25 cm",
+            "scope": "Carr’s stated parameter for this project; original page visually checked"
+          }
         }
       ],
       "publicationDetails": {
@@ -264,16 +283,16 @@
         },
         {
           "pdfPages": [
-            57
+            61
           ],
-          "status": "Project preparation and composition integrated through PDF page 56; forming procedure not integrated",
-          "reason": "Continue with forming instructions at PDF page 57."
+          "status": "Next review cursor; not yet reviewed or integrated",
+          "reason": "Continue the forming sequence after the newly integrated template and initial slab preparation."
         }
       ]
     }
   ],
   "inventoryCheck": {
-    "date": "2026-12-04",
+    "date": "2026-12-05",
     "scope": "Recursive .pdf filenames against exact catalogue relative paths; this is not a full byte/hash or semantic-coverage audit",
     "recursivePdfFiles": 110,
     "notMatchedByExactCatalogueFilename": [

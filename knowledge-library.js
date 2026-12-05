@@ -107,6 +107,17 @@
       <p>Source: Hilda Carr, <cite>Carve Your Clay</cite>, Quarry Books, first published 2020, “Geometric Carved Tile”, PDF pages 53–56. Original synthesis; source pages visually checked 4 December 2026. This note covers preparation and composition, not the complete project procedure. Printed page numbers and an edition number are not established for these supplied pages. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=411#source-library">Publication details, PDF page 411 →</a>.</p>`;
     learning.append(tile);
 
+    const template = document.createElement('article');
+    template.id = 'carving-tile-template';
+    template.className = 'knowledge-paths';
+    template.innerHTML = `<h3>Carved tiles: separate the outline from the slab thickness</h3>
+      <p>Carr begins her Geometric Carved Tile with two separate preparations: a cardboard template defines the outline, while guides establish the clay slab’s thickness.</p>
+      <ul><li><strong>Establish the outline on card:</strong> draw a circle, then use the unchanged compass opening to mark six points around it. Join the marks with straight edges to make the hexagonal template. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=57#source-library">Compass layout, PDF pages 57–58 →</a>; <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=59#source-library">Hexagonal outline, PDF page 59 →</a>.</li>
+      <li><strong>Control the slab separately:</strong> for this project, Carr specifies a slab 1.25 cm thick, rolled in multiple directions with a rolling pin and guides, or prepared with a slab roller. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=60#source-library">Slab preparation, PDF page 60 →</a>.</li></ul>
+      <p>Read this alongside the earlier note on <a href="#carving-tile-handling">supporting the slab during handling and drying</a>.</p>
+      <p>Source: Hilda Carr, <cite>Carve Your Clay</cite>, Quarry Books, first published 2020, “Geometric Carved Tile”, Forming, PDF pages 57–60. Original synthesis; these source pages and the project-specific thickness were visually checked 5 December 2026. This note covers template construction and initial slab preparation. Printed page numbers and an edition number are not established for these supplied pages. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=411#source-library">Publication details, PDF page 411 →</a>.</p>`;
+    learning.append(template);
+
 
 
 
