@@ -45,6 +45,9 @@ async function settlePageContent(page) {
   if(await page.locator('body').getAttribute('data-page')==='reading') {
     await page.waitForFunction(()=>/\d/.test(document.querySelector('#sourceCount')?.textContent||''));
   }
+  if(await page.locator('body').getAttribute('data-page')==='tribute') {
+    await page.waitForFunction(()=>/\d/.test(document.querySelector('#family-catalogue .archive-count')?.textContent||''));
+  }
   await page.waitForFunction(()=>document.fonts.status==='loaded');
   const pending=await page.evaluate(async()=>{
     const roots=[document];
@@ -106,6 +109,39 @@ async function checkFooterLinks() {
   }
   console.log('PASS 6 footer notice states: every link hit-tested, Reading Room navigation activated');
 }
+async function checkNavigationPresetContract() {
+  const evidence=[];
+  for(const width of [375,1440])for(const theme of ['light','dark','contrast']) {
+    const page=await freshPage({viewport:{width,height:900}});
+    await page.addInitScript(theme=>{localStorage.setItem('eleonora-appearance-v2',theme);sessionStorage.setItem('cathedral-construction-dismissed','yes');},theme);
+    await page.goto(`${base}reading.html`,{waitUntil:'domcontentloaded'});await page.reload({waitUntil:'domcontentloaded'});await page.evaluate(()=>document.fonts.ready);
+    const rooms=page.locator('#roomsButton');
+    const paint=()=>rooms.evaluate(e=>{const s=getComputedStyle(e);return {color:s.color,background:s.backgroundColor,shadow:s.boxShadow,weight:getComputedStyle(e.querySelector('b')).fontWeight}});
+    const original=await paint();evidence.push({width,theme,...original});
+    await page.locator('.mobile-nav').screenshot({path:resolve(root,`.audit-artifacts/nav-preset-${width}-${theme}.png`)});
+    // A native consumer with no Cathedral page attribute, Rooms ID or mobile-nav class.
+    await page.evaluate(()=>{
+      const fixture=document.createElement('nav');fixture.id='navigationPresetFixture';fixture.className='cnx-bottom-navigation-frame';fixture.dataset.uiComponent='primary-navigation';fixture.setAttribute('aria-label','Alternate consumer');
+      fixture.style.cssText='position:fixed;top:120px;left:8px;z-index:200;max-width:calc(100vw - 16px)';fixture.innerHTML='<button type="button" aria-current="location"><b>Sources</b></button>';
+      document.body.append(fixture);
+    });
+    const fixture=page.locator('#navigationPresetFixture'),button=fixture.locator('button');
+    assert.deepEqual(await button.evaluate(e=>{const s=getComputedStyle(e);return {color:s.color,background:s.backgroundColor,shadow:s.boxShadow,weight:getComputedStyle(e.querySelector('b')).fontWeight}}),original,'Native consumers share the preset without Cathedral selectors');
+    await fixture.evaluate(e=>{e.style.setProperty('--ui-navigation-current-ink','#173e73');e.style.setProperty('--ui-navigation-current-surface','#fff');e.style.setProperty('--ui-navigation-current-marker','4px');e.style.setProperty('--ui-navigation-current-weight','800');});
+    await page.waitForFunction(()=>{const s=getComputedStyle(document.querySelector('#navigationPresetFixture button'));return s.backgroundColor==='rgb(255, 255, 255)'&&s.boxShadow.includes(' -4px ')});
+    const overridden=await button.evaluate(e=>{const s=getComputedStyle(e);return {color:s.color,background:s.backgroundColor,shadow:s.boxShadow,weight:getComputedStyle(e.querySelector('b')).fontWeight}});
+    assert.equal(overridden.color,'rgb(23, 62, 115)');assert.equal(overridden.background,'rgb(255, 255, 255)');assert.match(overridden.shadow,/-4px/);assert.equal(overridden.weight,'800');
+    const text=await fixture.evaluate(auditTextContrast);assert.ok(text.tested>0);assert.deepEqual(text.failures,[],'Alternate brand text meets the project 7:1 floor');
+    await button.evaluate(e=>e.setAttribute('aria-current','false'));
+    await page.waitForFunction(()=>getComputedStyle(document.querySelector('#navigationPresetFixture button')).boxShadow==='none');
+    assert.equal(await button.evaluate(e=>getComputedStyle(e).boxShadow),'none','A non-current consumer has no current marker');
+    await fixture.evaluate(e=>e.remove());assert.deepEqual(await paint(),original,'An injected local preset does not change the live shell preset');
+    await page.close();
+  }
+  await writeFile(resolve(root,'.audit-artifacts/navigation-preset-evidence.json'),JSON.stringify(evidence,null,2));
+  console.log('PASS 6 navigation preset contracts: native consumer, isolated brand override, current-state removal and contrast');
+}
+
 async function checkPrimaryNavigation(page, route, width) {
   const expected = ({index:'Home',atlas:'Atlas','glaze-families':'Atlas',recipes:'Recipes',layering:'Recipes',learn:'Learn',masters:width>599?'Hall of Masters':'Rooms',tribute:width>599?'Hall of Masters':'Rooms'})[route] || 'Rooms';
   const state = await page.locator('.mobile-nav').evaluate(nav => {
@@ -438,6 +474,7 @@ async function checkSharedFilters() {
 try{
   const bridgeVersion=createHash('sha256').update(await readFile(resolve(root,'assets/design-system/page-navigation.js'))).digest('hex').slice(0,12);
   assert.ok((await readFile(resolve(root,'index.html'),'utf8')).includes(`assets/design-system/page-navigation.js?v=${bridgeVersion}`),'The browser URL must change with generated control markup, independently of CSS');
+  await checkNavigationPresetContract();
   await checkFooterLinks();
   await checkPrimaryNavigationStates();
   await checkKnowledgeDeepLinks();
@@ -1008,7 +1045,9 @@ try{
           const brand=e.querySelector('.footer-brand > span');const canvas=document.createElement('canvas');const ctx=canvas.getContext('2d');ctx.font=getComputedStyle(brand).font;
           return {theme:document.documentElement.dataset.theme,text,brandWidth:brand.getBoundingClientRect().width,longestWordWidth:ctx.measureText('Cathedral').width,footerOverflow:e.scrollWidth>e.clientWidth,documentOverflow:document.documentElement.scrollWidth>innerWidth};
         });
-        assert.equal(await page.locator('.back-to-top').isVisible(),false,'Page utility must not cover footer links');
+        const footerState=await page.evaluate(()=>({footer:document.querySelector('.site-footer').getBoundingClientRect().toJSON(),height:document.documentElement.scrollHeight,scrollY,viewport:innerHeight,utilityHidden:document.querySelector('.back-to-top').hidden}));
+        assert.ok(footerState.footer.top<footerState.viewport&&footerState.footer.bottom>0,`${route}/${width}/${theme}: footer moved out of the inspected viewport ${JSON.stringify(footerState)}`);
+        assert.equal(await page.locator('.back-to-top').isVisible(),false,`${route}/${width}/${theme}: page utility must not cover footer links ${JSON.stringify(footerState)}`);
         assert.ok(!result.documentOverflow,`${route}/${width}/${theme}: document overflow`);
         assert.ok(!result.footerOverflow,`${route}/${width}: footer overflow`);
         assert.ok(result.brandWidth>=result.longestWordWidth,`${route}/${width}: wordmark crushed`);

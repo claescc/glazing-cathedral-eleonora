@@ -129,10 +129,10 @@ dialog.cnx-notice.cnx-card{position:fixed;inset:0}
 
 .cnx-bottom-navigation-utility[data-viewport-clipped] { visibility:hidden; }
 
-/* Current primary section: shared by route links and the Rooms disclosure. */
-body[data-page] .mobile-nav .active > b { font-weight: 700; }
-body[data-page] .mobile-nav #roomsButton.active {
-  color: var(--v2-accent);
-  background: var(--v2-card);
-  box-shadow: inset 0 -3px 0 currentColor;
+/* Native primary-navigation consumers supply current-page/location semantics. */
+.cnx-bottom-navigation-frame[data-ui-component="primary-navigation"] :is([aria-current="page"],[aria-current="location"]) > b { font-weight: var(--ui-navigation-current-weight); }
+.cnx-bottom-navigation-frame[data-ui-component="primary-navigation"] button[aria-current="location"] {
+  color: var(--ui-navigation-current-ink);
+  background: var(--ui-navigation-current-surface);
+  box-shadow: inset 0 calc(-1 * var(--ui-navigation-current-marker)) 0 currentColor;
 }

@@ -17,6 +17,10 @@
   --ui-on-surface: var(--notice-card-foreground, #242934);
   --ui-font: inherit;
   --ui-control-height: 3rem;
+  --ui-navigation-current-ink: var(--v2-accent);
+  --ui-navigation-current-surface: var(--v2-card);
+  --ui-navigation-current-marker: 3px;
+  --ui-navigation-current-weight: 700;
   --ui-bottom-navigation-height: 4.25rem;
   --ui-bottom-navigation-page-gap: 0.5rem;
   --ui-bottom-navigation-utility-gap: 1.5rem;
