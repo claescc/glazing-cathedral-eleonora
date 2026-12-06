@@ -41,6 +41,6 @@ try {
   const icons=JSON.parse(execFileSync(process.execPath,[iconTemplate.pathname],{encoding:'utf8'}));
   const replaceIcons=html=>html.replace(/<span class="material-symbols-rounded cnx-icon-svg[^"]*"[^>]*data-icon="([a-z_]+)"[^>]*><svg[\s\S]*?<\/svg><\/span>/g,(whole,name)=>icons[name]||whole).replace(/<span class="material-symbols-rounded" aria-hidden="true">([a-z_]+)<\/span>/g,(whole,name)=>icons[name]||whole);
   let html=readFileSync(indexPath,'utf8');
-  html=html.replace(/<(header|dialog|nav)\b[^>]*(?:class="threshold"|id="settingsDialog"|class="mobile-nav[^"]*")[^>]*>[\s\S]*?<\/\1>/g,replaceIcons);
+  html=html.replace(/<(header|dialog|nav)\b[^>]*(?:class="threshold[^"]*"|id="settingsDialog"|class="mobile-nav[^"]*")[^>]*>[\s\S]*?<\/\1>/g,replaceIcons);
   writeFileSync(indexPath,html);
 } finally {rmSync(iconTemplate,{force:true});}

@@ -21,6 +21,9 @@
   --ui-navigation-current-surface: var(--v2-card);
   --ui-navigation-current-marker: 3px;
   --ui-navigation-current-weight: 700;
+  --ui-navigation-frame-padding: 0.5rem;
+  --ui-navigation-frame-gap: 0.5rem;
+  --ui-navigation-label-size: 0.75rem;
   --ui-bottom-navigation-height: 4.25rem;
   --ui-bottom-navigation-page-gap: 0.5rem;
   --ui-bottom-navigation-utility-gap: 1.5rem;

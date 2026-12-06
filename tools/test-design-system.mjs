@@ -179,7 +179,7 @@ async function checkBottomNavigationFrame() {
   for(const theme of ['light','dark','contrast']) {
     for(const scale of [1.25,1.5])cases.push({route:'learn',width:375,height:667,theme,scale});
     cases.push({route:'index',width:320,height:256,theme,scale:2});
-    for(const scale of [1,2])for(const [route,width] of [['index',700],['reading',1440]])cases.push({route,width,height:900,theme,scale});
+    for(const scale of [1,2])for(const [route,width] of [['index',600],['index',700],['reading',1440]])cases.push({route,width,height:900,theme,scale});
   }
   for(const {route,width,height,theme,scale} of cases) {
     const page=await freshPage({viewport:{width,height},reducedMotion:'reduce'});
@@ -188,7 +188,7 @@ async function checkBottomNavigationFrame() {
     if(route==='reading')await page.waitForFunction(()=>/\d/.test(document.querySelector('#sourceCount')?.textContent||''));
     assert.equal(await page.locator('html').getAttribute('data-theme'),theme);
     const nav=page.locator('.cnx-bottom-navigation-frame');
-    const geometry=await nav.evaluate(e=>{const frame=e.getBoundingClientRect();return {frame:frame.toJSON(),padding:parseFloat(getComputedStyle(document.body).paddingBottom),items:[...e.querySelectorAll(':scope>a,:scope>button')].filter(e=>e.checkVisibility()).map(e=>({label:e.textContent.trim(),rect:e.getBoundingClientRect().toJSON()}))};});
+    const geometry=await nav.evaluate(e=>{const frame=e.getBoundingClientRect();return {frame:frame.toJSON(),padding:parseFloat(getComputedStyle(document.body).paddingBottom),items:[...e.querySelectorAll(':scope>a,:scope>button')].filter(e=>e.checkVisibility()).map(e=>({label:e.textContent.trim(),labelSize:parseFloat(getComputedStyle(e.querySelector('b')).fontSize),rect:e.getBoundingClientRect().toJSON()}))};});
     if(width<600) {
       assert.deepEqual(geometry.items.map(i=>i.label),['Home','Atlas','Recipes','Learn','Rooms']);
       assert.ok(Math.abs(geometry.frame.bottom-height)<1,'Compact frame remains anchored inside the viewport');
@@ -196,14 +196,19 @@ async function checkBottomNavigationFrame() {
       for(const item of geometry.items){const r=item.rect;assert.ok(r.width>=48&&r.height>=48,'Compact target meets the project minimum');assert.ok(r.top>=geometry.frame.top&&r.bottom<=height&&r.left>=0&&r.right<=width,`Entire ${item.label} target stays inside its frame: ${JSON.stringify(r)}`);}
     }else{
       assert.equal(geometry.padding,0,'Expanded pages retain their existing bottom clearance');
-      assert.equal(geometry.frame.height,44,'Expanded navigation is unaffected by compact frame tokens');
+      for(const item of geometry.items) {const r=item.rect;assert.ok(r.width>=48*scale&&r.height>=48*scale,'Expanded targets scale with the shared control minimum');assert.ok(item.labelSize>=12*scale,'Expanded navigation labels scale with root text');assert.ok(r.top>=geometry.frame.top&&r.bottom<=geometry.frame.bottom&&r.left>=0&&r.right<=width,`Entire expanded ${item.label} target stays inside its frame`);}
+      const flow=await page.evaluate(()=>{const nav=document.querySelector('.cnx-bottom-navigation-frame'),bar=document.querySelector('.threshold>nav'),hero=document.querySelector('.hero');return {barBottom:bar.getBoundingClientRect().bottom,nav:nav.getBoundingClientRect().toJSON(),contentTop:(hero.checkVisibility()?hero:document.querySelector('main')).getBoundingClientRect().top}});
+      assert.ok(flow.nav.top>=flow.barBottom,'Expanded navigation follows the actual app bar height');
+      assert.ok(flow.contentTop>=flow.nav.bottom,'Expanded content clears all wrapped navigation rows');
     }
     assert.deepEqual((await nav.evaluate(auditTextContrast)).failures,[]);
     const rooms=page.locator('#roomsButton'),r=await rooms.boundingBox();await rooms.click({position:{x:r.width/2,y:r.height-2}});
     await page.waitForFunction(()=>document.querySelector('#roomsButton').getAttribute('aria-expanded')==='true');
     assert.equal(await page.locator('#roomMenu a').first().evaluate(e=>e===document.activeElement),true);
+    if(width>=600) {const menu=await page.locator('#roomMenu').boundingBox();assert.ok(menu.y>=geometry.frame.bottom-1,'Expanded room menu starts below the complete navigation frame');await page.locator('#roomMenu a').last().focus();await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));const last=await page.locator('#roomMenu a').last().boundingBox();assert.ok(last.y>=0&&last.y+last.height<=height,'Last room destination can be brought into the viewport');}
     await page.keyboard.press('Escape');assert.equal(await rooms.evaluate(e=>e===document.activeElement),true);
     await rooms.press('Enter');await page.waitForFunction(()=>document.querySelector('#roomsButton').getAttribute('aria-expanded')==='true');await page.keyboard.press('Escape');
+    if(width>=600)await page.screenshot({path:resolve(root,`.audit-artifacts/nav-expanded-${route}-${width}-${theme}-${scale*100}.png`)});
     if(width===375)await page.screenshot({path:resolve(root,`.audit-artifacts/nav-frame-${route}-${theme}-${scale*100}.png`)});
     const recipes=page.locator('.mobile-nav a[href="recipes.html"]'),recipeBounds=await recipes.boundingBox();await recipes.click({position:{x:recipeBounds.width/2,y:recipeBounds.height-2}});
     await page.waitForURL('**/recipes.html');await page.waitForFunction(()=>document.querySelector('.mobile-nav a[href="recipes.html"]').getAttribute('aria-current')==='page');await page.evaluate(()=>document.fonts.ready);
