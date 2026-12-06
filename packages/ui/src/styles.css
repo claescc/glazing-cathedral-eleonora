@@ -154,3 +154,17 @@ dialog.cnx-notice.cnx-card{position:fixed;inset:0}
   body:has(.cnx-primary-navigation-region) .cnx-bottom-navigation-frame[data-ui-component="primary-navigation"] > :is(a,button) > b { font-size:var(--ui-navigation-label-size); }
   .cnx-primary-navigation-region [data-ui-component="primary-menu"] { position:absolute; top:100%; }
 }
+
+@layer components { .cnx-editorial-split { display:grid; } }
+/* Editorial text/media columns respond to available space and root text size. */
+:root .cnx-editorial-split[data-ui-component="editorial-split"] {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--ui-editorial-column-min)),1fr));
+  gap:var(--ui-editorial-gap);
+}
+.cnx-editorial-split[data-ui-component="editorial-split"] > * {
+  grid-column:auto; grid-row:auto; min-inline-size:0;
+}
+
+:root .cnx-editorial-split [data-ui-slot="editorial-title"] {
+  font-size:clamp(var(--ui-editorial-title-min),var(--ui-editorial-title-fluid),var(--ui-editorial-title-max));
+}

@@ -476,9 +476,38 @@ async function checkSharedFilters() {
     await page.close();
   }
 }
+async function checkEditorialSplit() {
+  for(const width of [320,375,600,700,1024,1440])for(const scale of [1,2])for(const theme of ['light','dark','contrast']) {
+    const page=await freshPage({viewport:{width,height:900},reducedMotion:'reduce'});
+    await page.addInitScript(({theme,scale})=>{localStorage.setItem('eleonora-appearance-v2',theme);sessionStorage.setItem('cathedral-construction-dismissed','yes');sessionStorage.setItem('cathedral-intro-seen','yes');document.addEventListener('DOMContentLoaded',()=>document.documentElement.style.fontSize=`${scale*100}%`);},{theme,scale});
+    await page.goto(`${base}index.html`,{waitUntil:'domcontentloaded'});await page.reload({waitUntil:'domcontentloaded'});await settlePageContent(page);
+    assert.equal(await page.locator('html').getAttribute('data-theme'),theme);
+    const result=await page.locator('[data-ui-component="editorial-split"]').evaluate(el=>{
+      const heading=el.querySelector('h1'),walker=document.createTreeWalker(heading,NodeFilter.SHOW_TEXT),words=[];let node;
+      while(node=walker.nextNode())for(const match of node.textContent.matchAll(/\S+/g)){const range=document.createRange();range.setStart(node,match.index);range.setEnd(node,match.index+match[0].length);const lines=new Set([...range.getClientRects()].filter(r=>r.width>0).map(r=>Math.round(r.top)));words.push({word:match[0],lines:lines.size});}
+      return {textFirst:el.firstElementChild.classList.contains('hero-content'),words,children:[...el.children].map(c=>c.getBoundingClientRect().toJSON()),bounds:el.getBoundingClientRect().toJSON(),overflow:document.documentElement.scrollWidth>innerWidth+1};
+    });
+    assert.equal(result.textFirst,true,'Editorial text precedes illustrative media in DOM and visual flow');
+    assert.deepEqual(result.words.filter(w=>w.lines>1),[],`Editorial heading words remain whole at ${width}/${scale}/${theme}`);
+    assert.equal(result.overflow,false);for(const child of result.children)assert.ok(child.left>=result.bounds.left&&child.right<=result.bounds.right+1,'Editorial columns fit their parent');
+    if(width<=700)assert.ok(result.children[1].top>=result.children[0].bottom,'Narrow editorial content stacks');
+    if(width===1024&&scale===1)assert.ok(result.children[1].left>=result.children[0].right,'Expanded editorial columns share a row');
+    assert.deepEqual((await page.locator('[data-ui-component="editorial-split"]').evaluate(auditTextContrast)).failures,[]);
+    await page.locator('[data-ui-component="editorial-split"]').screenshot({path:resolve(root,`.audit-artifacts/editorial-${width}-${theme}-${scale*100}.png`)});
+    await page.close();console.log(`PASS editorial split ${width}/${theme}/${scale*100}%: whole heading words, fitted columns, preserved text and contrast`);
+  }
+  for(const width of [375,1440])for(const theme of ['light','dark','contrast']) {
+    const page=await freshPage({viewport:{width,height:900}});await page.addInitScript(theme=>{localStorage.setItem('eleonora-appearance-v2',theme);sessionStorage.setItem('cathedral-construction-dismissed','yes');},theme);
+    await page.goto(`${base}reading.html`,{waitUntil:'domcontentloaded'});await page.reload({waitUntil:'domcontentloaded'});await settlePageContent(page);
+    assert.equal(await page.locator('.hero').isVisible(),false,'Shared layout must retain interior-page hero visibility');await page.close();
+  }
+  console.log('PASS 6 editorial sibling visibility states');
+}
+
 try{
   const bridgeVersion=createHash('sha256').update(await readFile(resolve(root,'assets/design-system/page-navigation.js'))).digest('hex').slice(0,12);
   assert.ok((await readFile(resolve(root,'index.html'),'utf8')).includes(`assets/design-system/page-navigation.js?v=${bridgeVersion}`),'The browser URL must change with generated control markup, independently of CSS');
+  await checkEditorialSplit();
   await checkNavigationPresetContract();
   await checkFooterLinks();
   await checkPrimaryNavigationStates();
@@ -1017,6 +1046,7 @@ try{
         await page.waitForTimeout(450);
         assert.equal(await page.locator('html').getAttribute('data-theme'),theme);
         await checkPrimaryNavigation(page,route,width);
+        if(route!=='index')assert.equal(await page.locator('.hero').isVisible(),false,`${route}/${width}/${theme}: interior hero stays hidden`);
         let stateHeight,captureHeight,capture;
         for(let attempt=0;attempt<3;attempt++) {
           await settlePageContent(page);

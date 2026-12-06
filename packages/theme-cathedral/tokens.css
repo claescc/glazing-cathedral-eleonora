@@ -17,6 +17,11 @@
   --ui-on-surface: var(--notice-card-foreground, #242934);
   --ui-font: inherit;
   --ui-control-height: 3rem;
+  --ui-editorial-column-min: 20rem;
+  --ui-editorial-title-min: 2.5rem;
+  --ui-editorial-title-fluid: 4.4vw;
+  --ui-editorial-title-max: 4.3rem;
+  --ui-editorial-gap: clamp(1.5rem, 3vw, 2.5rem);
   --ui-navigation-current-ink: var(--v2-accent);
   --ui-navigation-current-surface: var(--v2-card);
   --ui-navigation-current-marker: 3px;
