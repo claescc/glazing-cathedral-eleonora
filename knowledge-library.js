@@ -118,6 +118,19 @@
       <p>Source: Hilda Carr, <cite>Carve Your Clay</cite>, Quarry Books, first published 2020, “Geometric Carved Tile”, Forming, PDF pages 57–60. Original synthesis; these source pages and the project-specific thickness were visually checked 5 December 2026. This note covers template construction and initial slab preparation. Printed page numbers and an edition number are not established for these supplied pages. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=411#source-library">Publication details, PDF page 411 →</a>.</p>`;
     learning.append(template);
 
+    const cutting = document.createElement('article');
+    cutting.id = 'carving-tile-cutting';
+    cutting.className = 'knowledge-paths';
+    cutting.innerHTML = `<h3>Carved tiles: cut the outline, then support the carving edge</h3>
+      <p>In Carr’s Geometric Carved Tile, shaping the slab and carving its pattern happen at different stages. The template establishes the boundary before the leather-hard carving begins.</p>
+      <ul><li><strong>Prepare the surface before cutting:</strong> Carr uses a rubber rib to compress and smooth the rolled slab. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=61#source-library">Surface preparation, PDF page 61 →</a>.</li>
+      <li><strong>Transfer the template to clay:</strong> the card lies on the slab while a potter’s knife and straightedge define the tile’s outline. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=62#source-library">Cutting the outline, PDF page 62 →</a>.</li>
+      <li><strong>Lay out the pattern lightly:</strong> a faint line crosses the hexagon’s centre; a second divides one half into two regions. These guide the subsequent carving. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=63#source-library">Pattern divisions, PDF page 63 →</a>.</li>
+      <li><strong>Pair the cut with edge support:</strong> Carr waits for leather-hard clay, follows the marked layout with a loop tool, and braces the tile edge with her thumb while carving. She presents that support as a way to reduce edge chipping. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=64#source-library">Carving and edge support, PDF page 64 →</a>.</li></ul>
+      <p>Continue from the earlier <a href="#carving-tile-template">template and slab-preparation note</a>. This is Carr’s project sequence, not a complete tile-making or finishing procedure.</p>
+      <p>Source: Hilda Carr, <cite>Carve Your Clay</cite>, Quarry Books, first published 2020, “Geometric Carved Tile”, Forming and Carving, PDF pages 61–64. Original synthesis; source pages visually checked 6 December 2026. Printed page numbers and an edition number are not established for these supplied pages. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=411#source-library">Publication details, PDF page 411 →</a>.</p>`;
+    learning.append(cutting);
+
 
 
 

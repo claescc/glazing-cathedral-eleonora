@@ -384,25 +384,25 @@ async function checkKnowledgeDeepLinks() {
         Element.prototype.scrollIntoView=function(...args){trace({event:'scrollIntoView',id:this.id});const result=scroll.apply(this,args);trace({event:'afterScrollIntoView',id:this.id,top:this.getBoundingClientRect().top});return result};
       });
       await page.goto(`${base}learn.html`,{waitUntil:'load'});
-      await page.goto(`${base}learn.html#carving-tile-template`,{waitUntil:'load'});await page.reload({waitUntil:'load'});await settlePageContent(page);
+      await page.goto(`${base}learn.html#carving-tile-cutting`,{waitUntil:'load'});await page.reload({waitUntil:'load'});await settlePageContent(page);
       try {
-      await page.waitForFunction(()=>{const h=document.querySelector('#carving-tile-template h3');if(!h)return false;const r=h.getBoundingClientRect();return r.top>=0&&r.bottom<innerHeight-100&&h.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))});
+      await page.waitForFunction(()=>{const h=document.querySelector('#carving-tile-cutting h3');if(!h)return false;const r=h.getBoundingClientRect();return r.top>=0&&r.bottom<innerHeight-100&&h.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))});
       } catch(error) {
         await mkdir(resolve(root,'.audit-artifacts'),{recursive:true});
         await page.screenshot({path:resolve(root,`.audit-artifacts/knowledge-fragment-${width}-${theme}-failure.png`)});
-        console.error('KNOWLEDGE_FRAGMENT_DIAGNOSTIC',JSON.stringify(await page.evaluate(()=>{const h=document.querySelector('#carving-tile-template h3'),r=h?.getBoundingClientRect(),hit=r&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {hash:location.hash,scrollY,viewport:{width:innerWidth,height:innerHeight},heading:r?.toJSON(),hit:hit&&{tag:hit.tagName,id:hit.id,className:String(hit.className),text:hit.textContent?.slice(0,160)},fonts:document.fonts.status,trace:window.__knowledgeEntryTrace}})));
+        console.error('KNOWLEDGE_FRAGMENT_DIAGNOSTIC',JSON.stringify(await page.evaluate(()=>{const h=document.querySelector('#carving-tile-cutting h3'),r=h?.getBoundingClientRect(),hit=r&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {hash:location.hash,scrollY,viewport:{width:innerWidth,height:innerHeight},heading:r?.toJSON(),hit:hit&&{tag:hit.tagName,id:hit.id,className:String(hit.className),text:hit.textContent?.slice(0,160)},fonts:document.fonts.status,trace:window.__knowledgeEntryTrace}})));
         throw error;
       }
-      assert.deepEqual((await page.locator('#carving-tile-template').evaluate(auditTextContrast)).failures,[]);
+      assert.deepEqual((await page.locator('#carving-tile-cutting').evaluate(auditTextContrast)).failures,[]);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
       const before=await page.evaluate(()=>scrollY);await page.mouse.wheel(0,-200);
       await page.waitForFunction(y=>scrollY<y-50,before);
       await page.evaluate(()=>new Promise(resolve=>{let y=scrollY,stable=0;const check=()=>{if(scrollY===y)stable++;else {y=scrollY;stable=0}if(stable>=3)resolve();else requestAnimationFrame(check)};requestAnimationFrame(check)}));
       assert.equal(await page.evaluate(()=>history.scrollRestoration===window.__knowledgeInitialRestoration),true,'Native history policy returns after visitor input');
-      const after=await page.locator('#carving-tile-template h3').evaluate(e=>e.getBoundingClientRect().top);
+      const after=await page.locator('#carving-tile-cutting h3').evaluate(e=>e.getBoundingClientRect().top);
       await page.evaluate(()=>{const marker=document.createElement('div');marker.style.height='100px';document.body.append(marker)});
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-      const retained=await page.locator('#carving-tile-template h3').evaluate(e=>e.getBoundingClientRect().top);
+      const retained=await page.locator('#carving-tile-cutting h3').evaluate(e=>e.getBoundingClientRect().top);
       assert.ok(Math.abs(retained-after)<2&&retained>100,`Visitor position is retained after layout changes: heading ${after} → ${retained}`);
       assert.deepEqual(errors,[],"Plain entry and fragment entry have no runtime errors");
       console.log(`PASS knowledge fragment ${width}/${theme}: requested heading visible; visitor scrolling retained after layout changes`);

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05",
+  "updated": "2026-12-06",
   "scope": "Incremental teaching integration; does not certify complete library coverage",
   "entries": [
     {
@@ -56,6 +56,10 @@
         58,
         59,
         60,
+        61,
+        62,
+        63,
+        64,
         411
       ],
       "printedPage": null,
@@ -63,7 +67,7 @@
       "method": "Original PDF page rendered with Poppler and visually read; extracted text used only for discovery",
       "topic": "Incremental carving readiness, tool and forming choices, glaze visibility, and geometric-tile preparation",
       "destination": "learn.html#carving-clay-readiness",
-      "nextReview": "Continue from PDF page 61 in the Geometric Carved Tile forming sequence. Template construction and initial slab preparation through PDF page 60 are integrated; remaining forming, carving and finishing stages are not claimed as covered.",
+      "nextReview": "Continue from PDF page 65 in the Geometric Carved Tile carving sequence. Forming and initial supported carving through PDF page 64 are integrated; remaining carving and finishing stages are not claimed as covered.",
       "updates": [
         {
           "date": "2026-11-21",
@@ -234,6 +238,24 @@
             "sourceMetricThickness": "1.25 cm",
             "scope": "Carr’s stated parameter for this project; original page visually checked"
           }
+        },
+        {
+          "date": "2026-12-06",
+          "pdfPages": [
+            61,
+            62,
+            63,
+            64
+          ],
+          "contextReviewedPdfPages": [
+            61,
+            62,
+            63,
+            64,
+            411
+          ],
+          "addition": "Rubber-rib surface preparation, template-guided outline cutting, faint pattern divisions, and leather-hard loop carving with thumb support at the edge. Project-specific sequence, not complete tile-making or finishing guidance.",
+          "destination": "learn.html#carving-tile-cutting"
         }
       ],
       "publicationDetails": {
@@ -283,16 +305,16 @@
         },
         {
           "pdfPages": [
-            61
+            65
           ],
-          "status": "Next review cursor; not yet reviewed or integrated",
-          "reason": "Continue the forming sequence after the newly integrated template and initial slab preparation."
+          "status": "Next review cursor; not yet visually reviewed or integrated",
+          "reason": "Continue after initial supported carving. Discovery text beyond page 64 is not treated as visually verified knowledge."
         }
       ]
     }
   ],
   "inventoryCheck": {
-    "date": "2026-12-05",
+    "date": "2026-12-06",
     "scope": "Recursive .pdf filenames against exact catalogue relative paths; this is not a full byte/hash or semantic-coverage audit",
     "recursivePdfFiles": 110,
     "notMatchedByExactCatalogueFilename": [
