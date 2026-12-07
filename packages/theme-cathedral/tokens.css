@@ -17,6 +17,14 @@
   --ui-on-surface: var(--notice-card-foreground, #242934);
   --ui-font: inherit;
   --ui-control-height: 3rem;
+  --ui-scroll-utility-border-width: 1px;
+  --ui-scroll-utility-radius: 12px;
+  --ui-scroll-utility-gap: 0.4rem;
+  --ui-scroll-utility-padding-block: 0.5rem;
+  --ui-scroll-utility-padding-inline: 0.85rem;
+  --ui-scroll-utility-label-size: 1em;
+  --ui-scroll-utility-label-weight: 400;
+  --ui-scroll-utility-shadow: 0 2px 8px rgb(0 0 0 / 20%);
   --ui-editorial-column-min: 20rem;
   --ui-editorial-title-min: 2.5rem;
   --ui-editorial-title-fluid: 4.4vw;
@@ -90,3 +98,11 @@
 :root[data-theme="dark"] [data-room-tone] { --ui-room-accent: var(--story-light); }
 
 :root{--ui-compact-control-track:8rem}
+
+/* Resolve room-dependent legacy roles at the consumer scope during migration. */
+body, :host {
+  --ui-scroll-utility-surface: var(--md-sys-color-primary);
+  --ui-scroll-utility-ink: var(--md-sys-color-on-primary);
+  --ui-scroll-utility-outline: var(--md-sys-color-primary);
+  --ui-scroll-utility-focus: var(--text);
+}

@@ -168,3 +168,23 @@ dialog.cnx-notice.cnx-card{position:fixed;inset:0}
 :root .cnx-editorial-split [data-ui-slot="editorial-title"] {
   font-size:clamp(var(--ui-editorial-title-min),var(--ui-editorial-title-fluid),var(--ui-editorial-title-max));
 }
+
+/* Optional scroll action: reusable appearance; the consumer owns placement. */
+.cnx-scroll-utility[data-ui-component="button"] {
+  display:inline-flex;
+  align-items:center;
+  gap:var(--ui-scroll-utility-gap);
+  padding:var(--ui-scroll-utility-padding-block) var(--ui-scroll-utility-padding-inline);
+  border:var(--ui-scroll-utility-border-width) solid var(--ui-scroll-utility-outline);
+  border-radius:var(--ui-scroll-utility-radius);
+  background:var(--ui-scroll-utility-surface);
+  color:var(--ui-scroll-utility-ink);
+  font:inherit;
+  font-size:var(--ui-scroll-utility-label-size);
+  font-weight:var(--ui-scroll-utility-label-weight);
+  box-shadow:var(--ui-scroll-utility-shadow);
+  cursor:pointer;
+}
+.cnx-scroll-utility[hidden] { display:none; }
+.cnx-scroll-utility[data-content-overlap] { visibility:hidden; }
+.cnx-scroll-utility:focus-visible { outline:var(--ui-focus-width) solid var(--ui-scroll-utility-focus); outline-offset:var(--ui-focus-offset); }

@@ -504,6 +504,25 @@ async function checkEditorialSplit() {
   console.log('PASS 6 editorial sibling visibility states');
 }
 
+async function checkScrollUtilityPreset() {
+  for(const route of ['learn','reading'])for(const width of [375,1440])for(const theme of ['light','dark','contrast']) {
+    const page=await freshPage({viewport:{width,height:900},reducedMotion:'reduce'});
+    await page.addInitScript(theme=>{localStorage.setItem('eleonora-appearance-v2',theme);sessionStorage.setItem('cathedral-construction-dismissed','yes')},theme);
+    await page.goto(`${base}${route}.html`,{waitUntil:'domcontentloaded'});await page.reload({waitUntil:'domcontentloaded'});await settlePageContent(page);
+    await page.evaluate(()=>scrollTo({top:1400,behavior:'instant'}));const utility=page.locator('.cnx-scroll-utility');await utility.waitFor({state:'visible'});
+    assert.deepEqual((await utility.evaluate(auditTextContrast)).failures,[]);
+    const navigationInk=await page.locator('.mobile-nav').evaluate(e=>getComputedStyle(e).color);
+    await utility.evaluate(e=>{for(const [key,value] of Object.entries({'surface':'#000','ink':'#fff','outline':'#fff','radius':'0px','padding-inline':'1rem','label-size':'1rem','shadow':'none'}))e.style.setProperty(`--ui-scroll-utility-${key}`,value)});
+    const style=await utility.evaluate(e=>{const s=getComputedStyle(e);return {background:s.backgroundColor,ink:s.color,radius:s.borderRadius,shadow:s.boxShadow}});
+    assert.deepEqual(style,{background:'rgb(0, 0, 0)',ink:'rgb(255, 255, 255)',radius:'0px',shadow:'none'},'A local brand preset controls the shared action without a legacy paint override');
+    assert.equal(await page.locator('.mobile-nav').evaluate(e=>getComputedStyle(e).color),navigationInk,'Local override does not recolour neighbouring navigation');
+    assert.deepEqual((await utility.evaluate(auditTextContrast)).failures,[]);
+    await utility.focus();await utility.press('Enter');await page.waitForFunction(()=>scrollY===0);
+    await page.close();
+  }
+  console.log('PASS 12 scroll utility preset states: independent appearance overrides, contrast, keyboard return and sibling isolation');
+}
+
 try{
   const bridgeVersion=createHash('sha256').update(await readFile(resolve(root,'assets/design-system/page-navigation.js'))).digest('hex').slice(0,12);
   assert.ok((await readFile(resolve(root,'index.html'),'utf8')).includes(`assets/design-system/page-navigation.js?v=${bridgeVersion}`),'The browser URL must change with generated control markup, independently of CSS');
@@ -514,6 +533,7 @@ try{
   await checkKnowledgeDeepLinks();
   await checkBottomNavigationFrame();
   await checkBackToTopControl();
+  await checkScrollUtilityPreset();
   await checkMediaReservation();
   await checkSourcePaginationFocus();
   await checkSharedFilters();
