@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-06",
+  "updated": "2026-12-07",
   "scope": "Incremental teaching integration; does not certify complete library coverage",
   "entries": [
     {
@@ -60,6 +60,10 @@
         62,
         63,
         64,
+        65,
+        66,
+        67,
+        68,
         411
       ],
       "printedPage": null,
@@ -67,7 +71,7 @@
       "method": "Original PDF page rendered with Poppler and visually read; extracted text used only for discovery",
       "topic": "Incremental carving readiness, tool and forming choices, glaze visibility, and geometric-tile preparation",
       "destination": "learn.html#carving-clay-readiness",
-      "nextReview": "Continue from PDF page 65 in the Geometric Carved Tile carving sequence. Forming and initial supported carving through PDF page 64 are integrated; remaining carving and finishing stages are not claimed as covered.",
+      "nextReview": "Continue from PDF page 69 after the Geometric Carved Tile sequence. PDF page 67 was visually reviewed but its post-bisque sanding instruction is deferred pending a current studio-dust-control review; it is not claimed as integrated.",
       "updates": [
         {
           "date": "2026-11-21",
@@ -256,6 +260,22 @@
           ],
           "addition": "Rubber-rib surface preparation, template-guided outline cutting, faint pattern divisions, and leather-hard loop carving with thumb support at the edge. Project-specific sequence, not complete tile-making or finishing guidance.",
           "destination": "learn.html#carving-tile-cutting"
+        },
+        {
+          "date": "2026-12-07",
+          "pdfPages": [
+            66,
+            68
+          ],
+          "contextReviewedPdfPages": [
+            65,
+            66,
+            67,
+            68,
+            411
+          ],
+          "addition": "Post-carving sponging of lines and edges; rotating multiple tiles to vary the arrangement of carved and plain regions. Selected observations, not a complete finishing or firing schedule.",
+          "destination": "learn.html#carving-tile-finishing"
         }
       ],
       "publicationDetails": {
@@ -305,24 +325,24 @@
         },
         {
           "pdfPages": [
-            65
+            67
           ],
-          "status": "Next review cursor; not yet visually reviewed or integrated",
-          "reason": "Continue after initial supported carving. Discovery text beyond page 64 is not treated as visually verified knowledge."
+          "status": "Visually reviewed; not integrated",
+          "reason": "Post-bisque sanding instruction retained for a separate current studio-dust-control review before actionable synthesis."
         }
       ]
     }
   ],
   "inventoryCheck": {
-    "date": "2026-12-06",
-    "scope": "Recursive .pdf filenames against exact catalogue relative paths; this is not a full byte/hash or semantic-coverage audit",
+    "date": "2026-12-07",
+    "scope": "Recursive .pdf filenames against exact catalogue relative paths; not a full byte/hash or semantic-coverage audit",
     "recursivePdfFiles": 110,
     "notMatchedByExactCatalogueFilename": [
       "Ceramics_Cathedral_Confluence_Starter.pdf",
       "Colour Pallete/CeramicsCathedral_Pallete8sections_LDC.pdf"
     ],
-    "unmatchedClassification": "Both are project documentation, not ceramic teaching sources; no new uncatalogued ceramic source PDF identified by filename.",
     "activeSourceHashVerified": "eb4c3f286412f712b95bd879dbbbade3a271114707950538e758e6d3f02e970b",
-    "resolvedSourceRoot": "/Users/chloeclaes/Downloads/Complexity Nexus ⚛︎/𐃡 Ceramics Cathedral 𐃡"
+    "resolvedSourceRoot": "/Users/chloeclaes/Downloads/Complexity Nexus ⚛︎/𐃡 Ceramics Cathedral 𐃡",
+    "unmatchedClassification": "Both unmatched files are project documentation, not ceramic teaching sources; no new uncatalogued ceramic source PDF identified by filename."
   }
 }

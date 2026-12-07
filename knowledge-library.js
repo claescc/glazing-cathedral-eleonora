@@ -131,6 +131,17 @@
       <p>Source: Hilda Carr, <cite>Carve Your Clay</cite>, Quarry Books, first published 2020, “Geometric Carved Tile”, Forming and Carving, PDF pages 61–64. Original synthesis; source pages visually checked 6 December 2026. Printed page numbers and an edition number are not established for these supplied pages. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=411#source-library">Publication details, PDF page 411 →</a>.</p>`;
     learning.append(cutting);
 
+    const finishing = document.createElement('article');
+    finishing.id = 'carving-tile-finishing';
+    finishing.className = 'knowledge-paths';
+    finishing.innerHTML = `<h3>Carved tiles: soften the cut, then explore the arrangement</h3>
+      <p>Carr’s Geometric Carved Tile separates the marks cut into one tile from the pattern made by arranging several tiles.</p>
+      <ul><li><strong>Smooth after carving:</strong> Carr follows the loop-tool carving with a sponge over the carved lines and the tile’s edges. This is a separate surface-refining step after the cuts. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=66#source-library">Sponging the lines and edges, PDF page 66 →</a>.</li>
+      <li><strong>Compose with orientation:</strong> Carr shows several tiles together and proposes rotating them to vary the overall pattern. The arrangement changes how the carved and plain regions meet, without requiring a different carved design on every tile. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=68#source-library">Multiple-tile arrangement, PDF page 68 →</a>.</li></ul>
+      <p>Read this after <a href="#carving-tile-cutting">cutting the outline and supporting the carving edge</a>. These are two selected project observations, not a complete drying, firing or finishing schedule.</p>
+      <p>Source: Hilda Carr, <cite>Carve Your Clay</cite>, Quarry Books, first published 2020, “Geometric Carved Tile”, PDF pages 66 and 68. Original synthesis; these source pages and the intervening project pages were visually checked 7 December 2026. Printed page numbers and an edition number are not established for these supplied pages. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=411#source-library">Publication details, PDF page 411 →</a>.</p>`;
+    learning.append(finishing);
+
 
 
 
