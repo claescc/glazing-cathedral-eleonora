@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "scope": "Incremental teaching integration; does not certify complete library coverage",
   "entries": [
     {
@@ -64,14 +64,19 @@
         66,
         67,
         68,
+        69,
+        70,
+        71,
+        72,
+        73,
         411
       ],
       "printedPage": null,
       "editionYear": 2020,
       "method": "Original PDF page rendered with Poppler and visually read; extracted text used only for discovery",
-      "topic": "Incremental carving readiness, tool and forming choices, glaze visibility, and geometric-tile preparation",
+      "topic": "Incremental carving readiness, tool and forming choices, glaze visibility, and geometric-tile preparation and sgraffito pattern trials",
       "destination": "learn.html#carving-clay-readiness",
-      "nextReview": "Continue from PDF page 69 after the Geometric Carved Tile sequence. PDF page 67 was visually reviewed but its post-bisque sanding instruction is deferred pending a current studio-dust-control review; it is not claimed as integrated.",
+      "nextReview": "Continue from PDF page 73, the start of Sgraffito Vase forming, which was visually inspected as context but is not yet integrated. PDF page 67 remains deferred for a current studio-dust-control review.",
       "updates": [
         {
           "date": "2026-11-21",
@@ -276,6 +281,23 @@
           ],
           "addition": "Post-carving sponging of lines and edges; rotating multiple tiles to vary the arrangement of carved and plain regions. Selected observations, not a complete finishing or firing schedule.",
           "destination": "learn.html#carving-tile-finishing"
+        },
+        {
+          "date": "2026-12-08",
+          "pdfPages": [
+            70,
+            71
+          ],
+          "contextReviewedPdfPages": [
+            69,
+            70,
+            71,
+            72,
+            73,
+            411
+          ],
+          "addition": "Project-specific blue slip over white stoneware and a series of slip-coated tile pattern trials before decorating the vase. No slip/glaze recipe, complete carving procedure or general firing schedule inferred.",
+          "destination": "learn.html#carving-sgraffito-pattern-tests"
         }
       ],
       "publicationDetails": {
@@ -329,12 +351,27 @@
           ],
           "status": "Visually reviewed; not integrated",
           "reason": "Post-bisque sanding instruction retained for a separate current studio-dust-control review before actionable synthesis."
+        },
+        {
+          "pdfPages": [
+            69
+          ],
+          "status": "Visually reviewed; no new teaching addition",
+          "reason": "Tile warping guidance overlaps the existing slab handling/template/cutting notes. Finish description and upside-down bisque suggestion retained for later project-specific review; not claimed as integrated."
+        },
+        {
+          "pdfPages": [
+            72,
+            73
+          ],
+          "status": "Visually reviewed as context; not integrated",
+          "reason": "Finished-vase grouping photograph and start of forming. Resume project procedure at PDF page 73 rather than treating contextual inspection as completed teaching coverage."
         }
       ]
     }
   ],
   "inventoryCheck": {
-    "date": "2026-12-07",
+    "date": "2026-12-08",
     "scope": "Recursive .pdf filenames against exact catalogue relative paths; not a full byte/hash or semantic-coverage audit",
     "recursivePdfFiles": 110,
     "notMatchedByExactCatalogueFilename": [

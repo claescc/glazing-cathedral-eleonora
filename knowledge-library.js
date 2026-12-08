@@ -142,6 +142,17 @@
       <p>Source: Hilda Carr, <cite>Carve Your Clay</cite>, Quarry Books, first published 2020, “Geometric Carved Tile”, PDF pages 66 and 68. Original synthesis; these source pages and the intervening project pages were visually checked 7 December 2026. Printed page numbers and an edition number are not established for these supplied pages. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=411#source-library">Publication details, PDF page 411 →</a>.</p>`;
     learning.append(finishing);
 
+    const patternTests = document.createElement('article');
+    patternTests.id = 'carving-sgraffito-pattern-tests';
+    patternTests.className = 'knowledge-paths';
+    patternTests.innerHTML = `<h3>Sgraffito: test the pattern on slip-coated tiles</h3>
+      <p>In her Sgraffito Vase project, Carr develops the surface design before committing it to the vessel. Her preparation connects a colour contrast with a series of small pattern trials.</p>
+      <ul><li><strong>Choose what the cut will reveal:</strong> Carr’s example uses blue slip over smooth white stoneware. Carving through the coloured surface exposes the contrasting clay beneath. This is the project’s material pairing, not a slip or glaze recipe. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=70#source-library">Project introduction and colour contrast, PDF page 70 →</a>.</li>
+      <li><strong>Compare patterns before decorating the vase:</strong> Carr experiments on several tiles, each coated with coloured slip. Her illustrated trials place different arrangements of repeated cuts side by side, so the pattern can be explored on a small surface first. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=71#source-library">Pattern trials on slip-coated tiles, PDF page 71 →</a>.</li></ul>
+      <p>Read this alongside the earlier <a href="#carving-clay-readiness">carving-readiness note</a>. These pages introduce the design preparation; they do not establish a complete forming, carving or firing procedure.</p>
+      <p>Source: Hilda Carr, <cite>Carve Your Clay</cite>, Quarry Books, first published 2020, “Sgraffito Vase”, PDF pages 70–71. Original synthesis; source pages visually checked 8 December 2026. Printed page numbers and an edition number are not established for these supplied pages. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=411#source-library">Publication details, PDF page 411 →</a>.</p>`;
+    learning.append(patternTests);
+
 
 
 
