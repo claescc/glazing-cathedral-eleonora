@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-08",
+  "updated": "2026-12-11",
   "scope": "Incremental teaching integration; does not certify complete library coverage",
   "entries": [
     {
@@ -69,6 +69,8 @@
         71,
         72,
         73,
+        74,
+        75,
         411
       ],
       "printedPage": null,
@@ -76,7 +78,7 @@
       "method": "Original PDF page rendered with Poppler and visually read; extracted text used only for discovery",
       "topic": "Incremental carving readiness, tool and forming choices, glaze visibility, and geometric-tile preparation and sgraffito pattern trials",
       "destination": "learn.html#carving-clay-readiness",
-      "nextReview": "Continue from PDF page 73, the start of Sgraffito Vase forming, which was visually inspected as context but is not yet integrated. PDF page 67 remains deferred for a current studio-dust-control review.",
+      "nextReview": "Continue from PDF page 76 in Sgraffito Vase. Pages 73–75 forming observations integrated; later slip application, carving and firing remain unreviewed. PDF page 67 remains deferred for a current studio-dust-control review.",
       "updates": [
         {
           "date": "2026-11-21",
@@ -298,6 +300,16 @@
           ],
           "addition": "Project-specific blue slip over white stoneware and a series of slip-coated tile pattern trials before decorating the vase. No slip/glaze recipe, complete carving procedure or general firing schedule inferred.",
           "destination": "learn.html#carving-sgraffito-pattern-tests"
+        },
+        {
+          "date": "2026-12-11",
+          "pdfPages": [
+            73,
+            74,
+            75
+          ],
+          "addition": "Project-specific cylinder forming: establish the base, limit outward flaring while pulling, straighten the walls and smooth throwing ridges with a wooden rib before slip application. No later slip, carving or firing procedure inferred.",
+          "destination": "learn.html#carving-sgraffito-vase-form"
         }
       ],
       "publicationDetails": {
@@ -361,11 +373,10 @@
         },
         {
           "pdfPages": [
-            72,
-            73
+            72
           ],
           "status": "Visually reviewed as context; not integrated",
-          "reason": "Finished-vase grouping photograph and start of forming. Resume project procedure at PDF page 73 rather than treating contextual inspection as completed teaching coverage."
+          "reason": "Finished-vase grouping photograph; no separate teaching claim inferred."
         }
       ]
     }

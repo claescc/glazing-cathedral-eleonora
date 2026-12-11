@@ -153,6 +153,18 @@
       <p>Source: Hilda Carr, <cite>Carve Your Clay</cite>, Quarry Books, first published 2020, “Sgraffito Vase”, PDF pages 70–71. Original synthesis; source pages visually checked 8 December 2026. Printed page numbers and an edition number are not established for these supplied pages. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=411#source-library">Publication details, PDF page 411 →</a>.</p>`;
     learning.append(patternTests);
 
+    const vaseForm = document.createElement('article');
+    vaseForm.id = 'carving-sgraffito-vase-form';
+    vaseForm.className = 'knowledge-paths';
+    vaseForm.innerHTML = `<h3>Sgraffito vase: prepare a straight, smooth surface for slip</h3>
+      <p>After the <a href="#carving-sgraffito-pattern-tests">slip-coated pattern trials</a>, Carr’s Sgraffito Vase project turns to the cylinder that will carry the decoration.</p>
+      <ul><li><strong>Establish the base before raising the walls:</strong> Carr centres the clay, opens it with her thumbs and widens the base before pulling the cylinder upward. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=73#source-library">Centring, PDF page 73 →</a>; <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=74#source-library">Opening the base, PDF page 74 →</a>.</li>
+      <li><strong>Control the profile while pulling:</strong> Carr applies greater pressure on the outside as she raises the walls to limit outward flaring, then straightens the cylinder at its intended height. This is her approach for the straight-sided form in this project. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=75#source-library">Raising and straightening the walls, PDF page 75 →</a>.</li>
+      <li><strong>Prepare the surface that will receive slip:</strong> Carr removes throwing ridges and bumps with a wooden rib. In this sequence, smoothing prepares the outside of the cylinder before the coloured slip is applied. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=75#source-library">Surface preparation, PDF page 75 →</a>.</li></ul>
+      <p>These are selected forming observations. Slip application, carving and firing are later stages and are not supplied by this note.</p>
+      <p>Source: Hilda Carr, <cite>Carve Your Clay</cite>, Quarry Books, first published 2020, “Sgraffito Vase”, “Forming”, PDF pages 73–75. Original synthesis; source pages visually checked 11 December 2026. Printed page numbers and an edition number are not established for these supplied pages. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=411#source-library">Publication details, PDF page 411 →</a>.</p>`;
+    learning.append(vaseForm);
+
 
 
 
