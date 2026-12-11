@@ -523,9 +523,49 @@ async function checkScrollUtilityPreset() {
   console.log('PASS 12 scroll utility preset states: independent appearance overrides, contrast, keyboard return and sibling isolation');
 }
 
+async function checkScrollControllerLifecycle() {
+  for(const theme of ['light','dark','contrast'])for(const enlarged of [false,true]) {
+    const page=await freshPage({viewport:{width:375,height:900},reducedMotion:'reduce'});
+    await page.addInitScript(theme=>{localStorage.setItem('eleonora-appearance-v2',theme);sessionStorage.setItem('cathedral-construction-dismissed','yes')},theme);
+    await page.goto(`${base}learn.html`,{waitUntil:'domcontentloaded'});await page.reload({waitUntil:'domcontentloaded'});await settlePageContent(page);
+    if(enlarged)await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+    await page.evaluate(()=>{
+      const fixture=document.createElement('div');fixture.id='scroll-controller-fixture';
+      fixture.innerHTML='<h2 tabindex="7" style="position:fixed;top:100px;left:0">Fixture destination</h2><button type="button" style="position:fixed;top:200px;left:0">Fixture return</button><div data-footer style="position:absolute;top:100000px;height:20px;width:20px"></div><div data-modal hidden></div>';
+      document.body.append(fixture);
+      window.__scrollFixture=fixture;
+      window.__stopScrollFixture=window.cathedralFloatingUtilities.attachScrollToTop(fixture.querySelector('button'),{threshold:100,footer:fixture.querySelector('[data-footer]'),modal:fixture.querySelector('[data-modal]'),content:fixture,focusTarget:()=>fixture.querySelector('h2')});
+      scrollTo({top:200,behavior:'instant'});
+    });
+    const button=page.locator('#scroll-controller-fixture button');await button.waitFor({state:'visible'});
+    await page.evaluate(()=>window.__scrollFixture.querySelector('[data-modal]').hidden=false);
+    await page.waitForFunction(()=>window.__scrollFixture.querySelector('button').hidden);
+    await page.evaluate(()=>window.__scrollFixture.querySelector('[data-modal]').hidden=true);await button.waitFor({state:'visible'});
+    await page.evaluate(()=>window.__scrollFixture.querySelector('[data-footer]').style.position='fixed');
+    await page.evaluate(()=>window.__scrollFixture.querySelector('[data-footer]').style.top='300px');
+    await page.waitForFunction(()=>window.__scrollFixture.querySelector('button').hidden);
+    await page.evaluate(()=>window.__scrollFixture.querySelector('[data-footer]').style.top='100000px');await button.waitFor({state:'visible'});
+    await button.focus();await button.press('Enter');await page.waitForFunction(()=>scrollY===0);
+    assert.equal(await page.locator('#scroll-controller-fixture h2').evaluate(e=>e===document.activeElement),true);
+    await page.evaluate(()=>window.__stopScrollFixture());
+    assert.equal(await page.locator('#scroll-controller-fixture h2').getAttribute('tabindex'),'7','Dispose restores caller tabindex before blur');
+    const result=await page.evaluate(async()=>{
+      const fixture=window.__scrollFixture,button=fixture.querySelector('button');
+      button.hidden=false;fixture.querySelector('[data-modal]').hidden=false;scrollTo({top:1400,behavior:'instant'});
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      button.click();return {hidden:button.hidden,scrollY,overlap:button.hasAttribute('data-content-overlap'),clipped:button.hasAttribute('data-viewport-clipped')};
+    });
+    assert.deepEqual(result,{hidden:false,scrollY:1400,overlap:false,clipped:false},'Dispose removes mutation, scroll, click and overlap behaviour');
+    await page.close();
+  }
+  console.log('PASS 6 scroll controller lifecycle contracts: independent selectors, modal/footer yielding, custom threshold, keyboard focus, tabindex restoration and disposal');
+}
+
 try{
   const bridgeVersion=createHash('sha256').update(await readFile(resolve(root,'assets/design-system/page-navigation.js'))).digest('hex').slice(0,12);
   assert.ok((await readFile(resolve(root,'index.html'),'utf8')).includes(`assets/design-system/page-navigation.js?v=${bridgeVersion}`),'The browser URL must change with generated control markup, independently of CSS');
+  const scrollVersion=createHash('sha256').update(await readFile(resolve(root,'back-to-top.js'))).digest('hex').slice(0,12);
+  assert.ok((await readFile(resolve(root,'index.html'),'utf8')).includes(`back-to-top.js?v=${scrollVersion}`),'Generated scroll controller gets a content-addressed URL');
   await checkEditorialSplit();
   await checkNavigationPresetContract();
   await checkFooterLinks();
@@ -534,6 +574,7 @@ try{
   await checkBottomNavigationFrame();
   await checkBackToTopControl();
   await checkScrollUtilityPreset();
+  await checkScrollControllerLifecycle();
   await checkMediaReservation();
   await checkSourcePaginationFocus();
   await checkSharedFilters();

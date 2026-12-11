@@ -20,6 +20,10 @@ await build({entryPoints:[new URL('src/floating-utilities.ts',import.meta.url).p
 const floatingVersion=createHash('sha256').update(readFileSync(new URL('assets/design-system/floating-utilities.js',root))).digest('hex').slice(0,12);
 writeFileSync(indexPath,readFileSync(indexPath,'utf8').replace(/(src="assets\/design-system\/floating-utilities\.js)[^"]*"/g,`$1?v=${floatingVersion}"`));
 
+await build({entryPoints:[new URL('src/back-to-top.ts',import.meta.url).pathname],bundle:true,minify:true,format:'iife',target:'es2022',outfile:new URL('back-to-top.js',root).pathname});
+const scrollVersion=createHash('sha256').update(readFileSync(new URL('back-to-top.js',root))).digest('hex').slice(0,12);
+writeFileSync(indexPath,readFileSync(indexPath,'utf8').replace(/(src="back-to-top\.js)[^"]*"/g,`$1?v=${scrollVersion}"`));
+
 // Pre-render shared React controls for the existing synchronous reader.
 const template=new URL('page-navigation-template.cjs',root);
 try {
