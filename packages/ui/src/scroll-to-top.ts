@@ -5,6 +5,7 @@ export type ScrollToTopOptions = {
   footer?: Element | null;
   modal?: HTMLElement | null;
   content?: Element | null;
+  yieldToReadingContent?: boolean;
   focusTarget: () => HTMLElement | undefined;
 };
 
@@ -45,7 +46,7 @@ export function attachScrollToTop(button: HTMLButtonElement, options: ScrollToTo
   window.addEventListener('scroll', update, {passive: true});
   button.addEventListener('click', activate);
   update();
-  const stopOverlap = observeFocusOverlap(button, {content: options.content, viewportFit: true});
+  const stopOverlap = observeFocusOverlap(button, {content: options.content, viewportFit: true, unfocusedContent: options.yieldToReadingContent});
   return () => {
     intersection?.disconnect();
     mutation?.disconnect();

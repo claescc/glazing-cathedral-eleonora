@@ -8,7 +8,8 @@ export function auditTextContrast(root = document) {
   const over=(fg,bg)=>[0,1,2].map(i=>fg[i]*fg[3]+bg[i]*(1-fg[3]));
   const luminance=rgb=>rgb.slice(0,3).map(n=>{n/=255;return n<=.04045?n/12.92:((n+.055)/1.055)**2.4}).reduce((a,n,i)=>a+n*[.2126,.7152,.0722][i],0);
   const failures=[],excluded=[];let tested=0;
-  for(const el of root.querySelectorAll(root === document ? 'body *' : '*')) {
+  const elements = root === document ? root.querySelectorAll('body *') : root.nodeType === 1 ? [root, ...root.querySelectorAll('*')] : root.querySelectorAll('*');
+  for(const el of elements) {
     if(!el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})||el.closest(':disabled')||el.matches('script,style,.material-symbols-rounded')||![...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))continue;
     const rect=el.getBoundingClientRect();if(rect.right<0||!rect.width||!rect.height||(el.matches('.skip-link')&&!el.matches(':focus')))continue;
     const layers=[];let image=false;

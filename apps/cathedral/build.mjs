@@ -11,10 +11,11 @@ const indexPath=new URL('index.html',root);
 await build({entryPoints:[new URL('src/media.ts',import.meta.url).pathname],bundle:true,minify:true,format:'iife',target:'es2022',define:{__MEDIA_DIMENSIONS__:JSON.stringify(await collectMediaDimensions(root))},outfile:new URL('cathedral-media.js',root).pathname});
 const mediaVersion=createHash('sha256').update(readFileSync(new URL('cathedral-media.js',root))).digest('hex').slice(0,12);
 writeFileSync(indexPath,readFileSync(indexPath,'utf8').replace(/src="cathedral-media\.js[^\"]*"/,`src="cathedral-media.js?v=${mediaVersion}"`));
-// The component bridge embeds the stylesheet version; both adapters need fresh URLs.
-writeFileSync(indexPath,readFileSync(indexPath,'utf8').replace(/(src="(?:cathedral-notice\.js|assets\/design-system\/page-navigation\.js))[^"]*"/g,`$1?v=${styleVersion}"`));
+// Stylesheet URLs and generated JavaScript payloads have independent versions.
 writeFileSync(indexPath,readFileSync(indexPath,'utf8').replace(/<link data-ui-styles[^>]*>/,`<link data-ui-styles rel="stylesheet" href="assets/design-system/notice.css?v=${styleVersion}">`));
 await build({entryPoints:[new URL('src/notices.tsx',import.meta.url).pathname],bundle:true,minify:true,format:'iife',target:'es2022',jsx:'automatic',define:{'process.env.NODE_ENV':'"production"',__UI_STYLE_VERSION__:JSON.stringify(styleVersion)},outfile:new URL('cathedral-notice.js',root).pathname,legalComments:'eof'});
+const noticeVersion=createHash('sha256').update(readFileSync(new URL('cathedral-notice.js',root))).digest('hex').slice(0,12);
+writeFileSync(indexPath,readFileSync(indexPath,'utf8').replace(/(src="cathedral-notice\.js)[^"]*"/g,`$1?v=${noticeVersion}"`));
 
 await build({entryPoints:[new URL('src/floating-utilities.ts',import.meta.url).pathname],bundle:true,minify:true,format:'iife',target:'es2022',outfile:new URL('assets/design-system/floating-utilities.js',root).pathname});
 const floatingVersion=createHash('sha256').update(readFileSync(new URL('assets/design-system/floating-utilities.js',root))).digest('hex').slice(0,12);

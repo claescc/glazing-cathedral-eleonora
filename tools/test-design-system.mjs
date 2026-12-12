@@ -48,6 +48,9 @@ async function settlePageContent(page) {
   if(await page.locator('body').getAttribute('data-page')==='tribute') {
     await page.waitForFunction(()=>/\d/.test(document.querySelector('#family-catalogue .archive-count')?.textContent||''));
   }
+  if(await page.locator('body').getAttribute('data-page')==='notebook') {
+    await page.waitForFunction(()=>[...document.querySelectorAll('#notebook > details > summary')].some(element=>element.textContent.startsWith('Supplied studio photographs')));
+  }
   await page.waitForFunction(()=>document.fonts.status==='loaded');
   const pending=await page.evaluate(async()=>{
     const roots=[document];
@@ -219,10 +222,12 @@ async function checkBottomNavigationFrame() {
         await page.waitForFunction(()=>document.querySelector('.back-to-top').hasAttribute('data-viewport-clipped'));
         assert.equal(await utility.isVisible(),false,'An optional utility yields when its full target cannot fit');
         await page.screenshot({path:resolve(root,`.audit-artifacts/nav-frame-short-${theme}.png`)});
-        await page.setViewportSize({width,height:667});await utility.waitFor({state:'visible'});
+        await page.setViewportSize({width,height:667});await page.waitForFunction(()=>!document.querySelector('.back-to-top').hasAttribute('data-viewport-clipped'));
         assert.equal(await utility.getAttribute('data-viewport-clipped'),null,'The utility returns after viewport space is restored');
-      }else await utility.waitFor({state:'visible'});
-      const u=await utility.boundingBox(),n=await nav.boundingBox();assert.ok(u.y>=0&&u.y+u.height<n.y,'Page utility clears the complete navigation frame');
+      }else await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+      // A whole recipe card is a native task control: yielding here is intentional.
+      // Measure the stable utility slot even when its optional paint yields.
+      const u=await utility.evaluate(e=>{const r=e.getBoundingClientRect();return {y:r.y,height:r.height}}),n=await nav.boundingBox();assert.ok(u.y>=0&&u.y+u.height<n.y,'Page utility clears the complete navigation frame');
       const footer=page.locator('.site-footer');await showFooter(page,footer);
       assert.ok(await footer.evaluate(e=>e.getBoundingClientRect().bottom<=document.querySelector('.mobile-nav').getBoundingClientRect().top),'Document end remains above the navigation');
     }
@@ -232,6 +237,39 @@ async function checkBottomNavigationFrame() {
   }
 }
 
+async function checkNotebookArchiveReadiness() {
+  const page=await freshPage({viewport:{width:375,height:667}});
+  await page.addInitScript(()=>sessionStorage.setItem('cathedral-construction-dismissed','yes'));
+  let released=false;
+  await page.route('**/assets/family-archive/catalogue.json*',async route=>{await new Promise(resolve=>setTimeout(resolve,500));released=true;await route.continue()});
+  await page.goto(`${base}notebook.html`,{waitUntil:'domcontentloaded'});await settlePageContent(page);
+  const expected=JSON.parse(await readFile(resolve(root,'assets/family-archive/catalogue.json'),'utf8')).studio.length;
+  assert.equal(released,true);assert.equal(await page.locator('#notebook > details > summary').innerText(),`Supplied studio photographs · ${expected}`);
+  await page.close();console.log('PASS Notebook async readiness: delayed archive summary exists before audit settling completes');
+}
+
+async function checkContrastRootCalibration() {
+  const page=await freshPage({viewport:{width:375,height:667}});
+  await page.goto(`${base}learn.html`,{waitUntil:'domcontentloaded'});
+  await page.evaluate(()=>{const p=document.createElement('p');p.id='contrast-calibration';p.textContent='Root-only contrast calibration';p.style.cssText='color:#fff;background:#fff';document.body.append(p)});
+  const fixture=page.locator('#contrast-calibration');
+  const failing=await fixture.evaluate(auditTextContrast);assert.equal(failing.tested,1);assert.equal(failing.failures.length,1);assert.equal(failing.failures[0].ratio,1);
+  await fixture.evaluate(element=>element.style.backgroundColor='#000');const passing=await fixture.evaluate(auditTextContrast);assert.equal(passing.tested,1);assert.deepEqual(passing.failures,[]);
+  await page.close();console.log('PASS contrast audit root calibration: root-only 1:1 fails and 21:1 passes');
+}
+
+async function positionClearScrollUtility(page) {
+  return page.evaluate(async()=>{
+      for(const y of [1400,...Array.from({length:126},(_,i)=>500+i*100)]) {
+        scrollTo({top:y,behavior:'instant'});
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        const button=document.querySelector('.back-to-top');
+        if(!button.hidden && getComputedStyle(button).visibility==='visible')return y;
+      }
+      throw Error(`No clear scroll utility position: ${location.pathname}/${innerWidth}x${innerHeight}/${getComputedStyle(document.documentElement).fontSize}`);
+  });
+}
+
 async function checkBackToTopControl() {
   for(const route of ['learn','reading'])for(const width of [320,375,1440])for(const theme of ['light','dark','contrast'])for(const enlarged of [false,true]) {
     const page=await freshPage({viewport:{width,height:667},reducedMotion:'reduce'});
@@ -239,7 +277,7 @@ async function checkBackToTopControl() {
     await page.goto(`${base}${route}.html`,{waitUntil:'domcontentloaded'});await page.reload({waitUntil:'domcontentloaded'});
     await settlePageContent(page);
     if(enlarged)await page.evaluate(()=>document.documentElement.style.fontSize='200%');
-    await page.evaluate(()=>scrollTo({top:1400,behavior:'instant'}));
+    const clearScroll = await positionClearScrollUtility(page);
     const button=page.locator('.back-to-top');await button.waitFor({state:'visible'});
     assert.equal(await button.getAttribute('data-ui-component'),'button');
     const bounds=await button.boundingBox();
@@ -252,11 +290,66 @@ async function checkBackToTopControl() {
     await page.waitForFunction(()=>scrollY===0);
     assert.equal(await page.locator('main h1, main h2, main').first().evaluate(e=>e===document.activeElement),true,'Return to top focuses the first visible main landmark or heading');
     await button.waitFor({state:'hidden'});
-    await page.evaluate(()=>{document.activeElement?.blur();scrollTo({top:1400,behavior:'instant'});});await button.waitFor({state:'visible'});
+    await page.evaluate(y=>{document.activeElement?.blur();scrollTo({top:y,behavior:'instant'});},clearScroll);await button.waitFor({state:'visible'});
     await button.focus();await button.press('Enter');await page.waitForFunction(()=>scrollY===0);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
     console.log(`PASS shared Back to top ${route}/${width}/${theme}/${enlarged?'200':'100'}%: scalable target, edge click, keyboard, heading focus and reflow`);
     await page.close();
+  }
+}
+
+async function checkUnfocusedReadingOverlap() {
+  for(const route of ['learn','reading'])for(const width of [320,375,1440])for(const theme of ['light','dark','contrast'])for(const enlarged of [false,true]) {
+    const page=await freshPage({viewport:{width,height:667}});
+    await page.addInitScript(theme=>{localStorage.setItem('eleonora-appearance-v2',theme);sessionStorage.setItem('cathedral-construction-dismissed','yes')},theme);
+    await page.goto(`${base}${route}.html`,{waitUntil:'domcontentloaded'});await page.reload({waitUntil:'domcontentloaded'});await settlePageContent(page);
+    if(enlarged)await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+    const result=await page.evaluate(async()=>{
+      let visible=0,yielded=0;
+      for(let y=500;y<=4500;y+=100) {
+        scrollTo({top:y,behavior:'instant'});await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        const button=document.querySelector('.back-to-top'),bounds=button.getBoundingClientRect();
+        if(button.hidden)continue;
+        // Independent, unpruned text-range measurement. No reliance on the controller's collision attribute.
+        const overlaps=rect=>rect.width>0&&rect.height>0&&rect.left<bounds.right&&rect.right>bounds.left&&rect.top<bounds.bottom&&rect.bottom>bounds.top;
+        let collision=false;
+        const walker=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT);
+        const range=document.createRange();let node;
+        while(node=walker.nextNode()) {
+          if(!node.textContent.trim()||getComputedStyle(node.parentElement).visibility!=='visible'||!node.parentElement.getClientRects().length)continue;
+          range.selectNodeContents(node);if([...range.getClientRects()].some(overlaps)){collision=true;break;}
+        }
+        if(!collision)collision=[...document.querySelectorAll('main button,main input,main select,main textarea,main summary')].some(element=>getComputedStyle(element).visibility==='visible'&&[...element.getClientRects()].some(overlaps));
+        const shown=getComputedStyle(button).visibility==='visible';
+        if(shown&&collision)throw Error(`Utility obscures unfocused reading content at ${y}px`);
+        if(shown)visible++;else if(collision)yielded++;
+      }
+      return {visible,yielded};
+    });
+    assert.ok(result.visible>0,'Return utility remains available in clear positions');
+    if(width<1440)assert.ok(result.yielded>0,'Compact reading collisions yield without moving content');
+    console.log(`PASS unfocused content ${route}/${width}/${theme}/${enlarged?'200':'100'}%: ${result.visible} clear, ${result.yielded} yielding samples`);
+    await page.close();
+  }
+}
+
+async function checkUnfocusedSourceAction() {
+  for(const width of [320,375])for(const theme of ['light','dark','contrast'])for(const enlarged of [false,true]) {
+    const page=await freshPage({viewport:{width,height:667}});
+    await page.addInitScript(theme=>{localStorage.setItem('eleonora-appearance-v2',theme);sessionStorage.setItem('cathedral-construction-dismissed','yes')},theme);
+    await page.goto(`${base}reading.html`,{waitUntil:'domcontentloaded'});await page.reload({waitUntil:'domcontentloaded'});await settlePageContent(page);
+    if(enlarged)await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+    const source=page.locator('.reading-shelf-book').nth(1).locator('[data-source-open]');
+    await page.evaluate(()=>scrollTo({top:1400,behavior:'instant'}));
+    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    await source.evaluate(target=>{const r=target.getBoundingClientRect(),u=document.querySelector('.back-to-top').getBoundingClientRect();scrollTo({top:scrollY+r.top-u.top,behavior:'instant'});});
+    await page.waitForFunction(()=>getComputedStyle(document.querySelector('.back-to-top')).visibility==='hidden');
+    assert.equal(await source.evaluate(element=>{const r=element.getBoundingClientRect();return element.contains(document.elementFromPoint(r.right-2,r.top+r.height/2));}),true,'The previously covered right edge belongs to the unfocused source action');
+    const bounds=await source.boundingBox();await source.click({position:{x:bounds.width-2,y:bounds.height/2}});
+    await page.waitForFunction(()=>document.querySelector('#sourceReader').open&&document.querySelector('#sourcePageNumber').value==='1');
+    await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('#sourceReader').open&&!new URL(location.href).searchParams.has('book')&&!new URL(location.href).searchParams.has('page'));
+    assert.equal(await source.evaluate(element=>document.activeElement===element),true,'Source reader returns focus to the actual edge-activated action');
+    console.log(`PASS unfocused source edge ${width}/${theme}/${enlarged?'200':'100'}%: right-edge hit, actual source opening and Escape focus return`);await page.close();
   }
 }
 
@@ -364,8 +457,9 @@ async function checkSourcePaginationFocus() {
     }
     if(width===375)await page.screenshot({path:resolve(root,`.audit-artifacts/pagination-focus-${terminal?'last':'more'}-${theme}-${enlarged?'200':'100'}-${noticePresent?'notice':'dismissed'}.png`)});
     await page.evaluate(()=>document.activeElement?.blur());
+    await positionClearScrollUtility(page);
     await page.waitForFunction(()=>!document.querySelector('.back-to-top')?.hasAttribute('data-content-overlap')&&!document.querySelector('#constructionNotice')?.hasAttribute('data-content-overlap'));
-    assert.equal(await page.locator('.back-to-top').isVisible(),true,'Back to top returns after content focus leaves');
+    assert.equal(await page.locator('.back-to-top').isVisible(),true,'Back to top returns after focus leaves and its reading area is clear');
     if(noticePresent) {
       const label=page.locator('#constructionNotice').locator('.cnx-label-group');await label.waitFor({state:'visible'});
       if(enlarged&&width===375&&theme==='contrast') {await label.locator('.cnx-label').click();assert.equal(await page.locator('#constructionNotice').locator('dialog').isVisible(),true);await page.keyboard.press('Escape');}
@@ -509,7 +603,7 @@ async function checkScrollUtilityPreset() {
     const page=await freshPage({viewport:{width,height:900},reducedMotion:'reduce'});
     await page.addInitScript(theme=>{localStorage.setItem('eleonora-appearance-v2',theme);sessionStorage.setItem('cathedral-construction-dismissed','yes')},theme);
     await page.goto(`${base}${route}.html`,{waitUntil:'domcontentloaded'});await page.reload({waitUntil:'domcontentloaded'});await settlePageContent(page);
-    await page.evaluate(()=>scrollTo({top:1400,behavior:'instant'}));const utility=page.locator('.cnx-scroll-utility');await utility.waitFor({state:'visible'});
+    await positionClearScrollUtility(page);const utility=page.locator('.cnx-scroll-utility');await utility.waitFor({state:'visible'});
     assert.deepEqual((await utility.evaluate(auditTextContrast)).failures,[]);
     const navigationInk=await page.locator('.mobile-nav').evaluate(e=>getComputedStyle(e).color);
     await utility.evaluate(e=>{for(const [key,value] of Object.entries({'surface':'#000','ink':'#fff','outline':'#fff','radius':'0px','padding-inline':'1rem','label-size':'1rem','shadow':'none'}))e.style.setProperty(`--ui-scroll-utility-${key}`,value)});
@@ -517,7 +611,7 @@ async function checkScrollUtilityPreset() {
     assert.deepEqual(style,{background:'rgb(0, 0, 0)',ink:'rgb(255, 255, 255)',radius:'0px',shadow:'none'},'A local brand preset controls the shared action without a legacy paint override');
     assert.equal(await page.locator('.mobile-nav').evaluate(e=>getComputedStyle(e).color),navigationInk,'Local override does not recolour neighbouring navigation');
     assert.deepEqual((await utility.evaluate(auditTextContrast)).failures,[]);
-    await utility.focus();await utility.press('Enter');await page.waitForFunction(()=>scrollY===0);
+    await positionClearScrollUtility(page);await utility.focus();await utility.press('Enter');await page.waitForFunction(()=>scrollY===0);
     await page.close();
   }
   console.log('PASS 12 scroll utility preset states: independent appearance overrides, contrast, keyboard return and sibling isolation');
@@ -531,13 +625,22 @@ async function checkScrollControllerLifecycle() {
     if(enlarged)await page.evaluate(()=>document.documentElement.style.fontSize='200%');
     await page.evaluate(()=>{
       const fixture=document.createElement('div');fixture.id='scroll-controller-fixture';
-      fixture.innerHTML='<h2 tabindex="7" style="position:fixed;top:100px;left:0">Fixture destination</h2><button type="button" style="position:fixed;top:200px;left:0">Fixture return</button><div data-footer style="position:absolute;top:100000px;height:20px;width:20px"></div><div data-modal hidden></div>';
+      fixture.innerHTML='<h2 tabindex="7" style="position:fixed;top:0;left:0">Fixture destination</h2><button type="button" style="position:fixed;top:500px;left:0">Fixture return</button><div data-footer style="position:absolute;top:100000px;height:20px;width:20px"></div><div data-modal hidden></div>';
       document.body.append(fixture);
       window.__scrollFixture=fixture;
-      window.__stopScrollFixture=window.cathedralFloatingUtilities.attachScrollToTop(fixture.querySelector('button'),{threshold:100,footer:fixture.querySelector('[data-footer]'),modal:fixture.querySelector('[data-modal]'),content:fixture,focusTarget:()=>fixture.querySelector('h2')});
+      window.__stopScrollFixture=window.cathedralFloatingUtilities.attachScrollToTop(fixture.querySelector('button'),{threshold:100,footer:fixture.querySelector('[data-footer]'),modal:fixture.querySelector('[data-modal]'),content:fixture,yieldToReadingContent:true,focusTarget:()=>fixture.querySelector('h2')});
       scrollTo({top:200,behavior:'instant'});
     });
     const button=page.locator('#scroll-controller-fixture button');await button.waitFor({state:'visible'});
+    await page.evaluate(()=>{const p=document.createElement('p');p.dataset.readingFixture='';p.style.cssText='position:fixed;top:500px;left:0;margin:0';p.textContent='Unfocused reading text';window.__scrollFixture.append(p)});
+    await page.waitForFunction(()=>window.__scrollFixture.querySelector('button').hasAttribute('data-content-overlap'));
+    await page.evaluate(()=>window.__scrollFixture.querySelector('[data-reading-fixture]').remove());
+    await page.waitForFunction(()=>!window.__scrollFixture.querySelector('button').hasAttribute('data-content-overlap'));
+    await page.evaluate(()=>{const input=document.createElement('input');input.dataset.readingFixture='';input.style.cssText='position:fixed;top:500px;left:0';window.__scrollFixture.append(input)});
+    await page.waitForFunction(()=>window.__scrollFixture.querySelector('button').hasAttribute('data-content-overlap'));
+    await page.evaluate(()=>window.__scrollFixture.querySelector('[data-reading-fixture]').remove());
+    await page.waitForFunction(()=>!window.__scrollFixture.querySelector('button').hasAttribute('data-content-overlap'));
+
     await page.evaluate(()=>window.__scrollFixture.querySelector('[data-modal]').hidden=false);
     await page.waitForFunction(()=>window.__scrollFixture.querySelector('button').hidden);
     await page.evaluate(()=>window.__scrollFixture.querySelector('[data-modal]').hidden=true);await button.waitFor({state:'visible'});
@@ -551,17 +654,21 @@ async function checkScrollControllerLifecycle() {
     assert.equal(await page.locator('#scroll-controller-fixture h2').getAttribute('tabindex'),'7','Dispose restores caller tabindex before blur');
     const result=await page.evaluate(async()=>{
       const fixture=window.__scrollFixture,button=fixture.querySelector('button');
-      button.hidden=false;fixture.querySelector('[data-modal]').hidden=false;scrollTo({top:1400,behavior:'instant'});
+      button.hidden=false;fixture.querySelector('[data-modal]').hidden=false;const p=document.createElement('p');p.style.cssText='position:fixed;top:500px;left:0';p.textContent='Disposed observer text';fixture.append(p);scrollTo({top:1400,behavior:'instant'});
       await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
       button.click();return {hidden:button.hidden,scrollY,overlap:button.hasAttribute('data-content-overlap'),clipped:button.hasAttribute('data-viewport-clipped')};
     });
     assert.deepEqual(result,{hidden:false,scrollY:1400,overlap:false,clipped:false},'Dispose removes mutation, scroll, click and overlap behaviour');
     await page.close();
   }
-  console.log('PASS 6 scroll controller lifecycle contracts: independent selectors, modal/footer yielding, custom threshold, keyboard focus, tabindex restoration and disposal');
+  console.log('PASS 6 scroll controller lifecycle contracts: unfocused text/empty controls, mutation restoration, independent selectors, modal/footer yielding, custom threshold, keyboard focus, tabindex restoration and disposal');
 }
 
 try{
+  await checkContrastRootCalibration();
+  await checkNotebookArchiveReadiness();
+  const noticeVersion=createHash('sha256').update(await readFile(resolve(root,'cathedral-notice.js'))).digest('hex').slice(0,12);
+  assert.ok((await readFile(resolve(root,'index.html'),'utf8')).includes(`cathedral-notice.js?v=${noticeVersion}`),'Notice JavaScript URL follows its own payload, independently of CSS');
   const bridgeVersion=createHash('sha256').update(await readFile(resolve(root,'assets/design-system/page-navigation.js'))).digest('hex').slice(0,12);
   assert.ok((await readFile(resolve(root,'index.html'),'utf8')).includes(`assets/design-system/page-navigation.js?v=${bridgeVersion}`),'The browser URL must change with generated control markup, independently of CSS');
   const scrollVersion=createHash('sha256').update(await readFile(resolve(root,'back-to-top.js'))).digest('hex').slice(0,12);
@@ -573,6 +680,8 @@ try{
   await checkKnowledgeDeepLinks();
   await checkBottomNavigationFrame();
   await checkBackToTopControl();
+  await checkUnfocusedReadingOverlap();
+  await checkUnfocusedSourceAction();
   await checkScrollUtilityPreset();
   await checkScrollControllerLifecycle();
   await checkMediaReservation();

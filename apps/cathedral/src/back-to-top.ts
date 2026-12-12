@@ -9,6 +9,7 @@ const button = template.content.firstElementChild as HTMLButtonElement;
 document.body.append(button);
 window.cathedralFloatingUtilities.attachScrollToTop(button, {
   threshold: 400,
+  yieldToReadingContent: true,
   footer: document.querySelector('.site-footer'),
   modal: document.querySelector<HTMLElement>('#modal'),
   content: document.querySelector('main'),
