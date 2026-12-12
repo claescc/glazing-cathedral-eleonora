@@ -641,6 +641,12 @@ async function checkScrollControllerLifecycle() {
     await page.evaluate(()=>window.__scrollFixture.querySelector('[data-reading-fixture]').remove());
     await page.waitForFunction(()=>!window.__scrollFixture.querySelector('button').hasAttribute('data-content-overlap'));
 
+    // An ancestor's box cannot bound visible overflowing or positioned descendants.
+    await page.evaluate(()=>{const wrapper=document.createElement('div');wrapper.dataset.readingFixture='';wrapper.style.cssText='position:fixed;top:200px;left:0;width:1px;height:1px;overflow:visible';wrapper.innerHTML='<span style="position:fixed;top:500px;left:0">Visible descendant outside ancestor</span>';window.__scrollFixture.append(wrapper)});
+    await page.waitForFunction(()=>window.__scrollFixture.querySelector('button').hasAttribute('data-content-overlap'));
+    await page.evaluate(()=>window.__scrollFixture.querySelector('[data-reading-fixture]').remove());
+    await page.waitForFunction(()=>!window.__scrollFixture.querySelector('button').hasAttribute('data-content-overlap'));
+
     await page.evaluate(()=>window.__scrollFixture.querySelector('[data-modal]').hidden=false);
     await page.waitForFunction(()=>window.__scrollFixture.querySelector('button').hidden);
     await page.evaluate(()=>window.__scrollFixture.querySelector('[data-modal]').hidden=true);await button.waitFor({state:'visible'});

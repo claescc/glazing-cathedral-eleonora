@@ -18,8 +18,8 @@ function overlapsReadingContent(content: Element, bounds: DOMRect, utility: HTML
       if (utility.contains(element)) return window.NodeFilter.FILTER_REJECT;
       const style = window.getComputedStyle(element);
       if (style.display === 'none' || style.visibility !== 'visible') return window.NodeFilter.FILTER_REJECT;
-      const rect = element.getBoundingClientRect();
-      if (rect.width && rect.height && !intersects(rect)) return window.NodeFilter.FILTER_REJECT;
+      // Visible text and positioned descendants can extend beyond an ancestor box.
+      // Only visibility can prune a subtree; measure fragments independently.
       return element.matches('button, input, select, textarea, summary, [role="button"], [contenteditable="true"]')
         ? window.NodeFilter.FILTER_ACCEPT : window.NodeFilter.FILTER_SKIP;
     },
