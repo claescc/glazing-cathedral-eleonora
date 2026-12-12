@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11",
+  "updated": "2026-12-12",
   "scope": "Incremental teaching integration; does not certify complete library coverage",
   "entries": [
     {
@@ -71,14 +71,17 @@
         73,
         74,
         75,
+        76,
+        77,
+        78,
         411
       ],
       "printedPage": null,
       "editionYear": 2020,
-      "method": "Original PDF page rendered with Poppler and visually read; extracted text used only for discovery",
+      "method": "Original PDF pages rendered with Poppler or PyMuPDF and visually read; extracted text used only for discovery. The 12 December review used PyMuPDF.",
       "topic": "Incremental carving readiness, tool and forming choices, glaze visibility, and geometric-tile preparation and sgraffito pattern trials",
       "destination": "learn.html#carving-clay-readiness",
-      "nextReview": "Continue from PDF page 76 in Sgraffito Vase. Pages 73–75 forming observations integrated; later slip application, carving and firing remain unreviewed. PDF page 67 remains deferred for a current studio-dust-control review.",
+      "nextReview": "Continue from PDF page 79 in Sgraffito Vase. Pages 76–78 base trimming and slip application integrated; subsequent carving and firing remain unreviewed. PDF page 67 remains deferred for a current studio-dust-control review.",
       "updates": [
         {
           "date": "2026-11-21",
@@ -310,6 +313,21 @@
           ],
           "addition": "Project-specific cylinder forming: establish the base, limit outward flaring while pulling, straighten the walls and smooth throwing ridges with a wooden rib before slip application. No later slip, carving or firing procedure inferred.",
           "destination": "learn.html#carving-sgraffito-vase-form"
+        },
+        {
+          "date": "2026-12-12",
+          "pdfPages": [
+            76,
+            77,
+            78
+          ],
+          "addition": "Leather-hard base trimming and chamfer, upright wheel-head positioning, generously loaded flat-brush application and project-specific 2–3 slip coats with a non-sticky interval. No slip recipe, carving procedure or firing schedule inferred.",
+          "destination": "learn.html#carving-sgraffito-slip-layers",
+          "numericalVerification": {
+            "pdfPage": 78,
+            "sourceCoats": "2–3",
+            "scope": "Carr’s project-specific count; original page visually checked with PyMuPDF rendering"
+          }
         }
       ],
       "publicationDetails": {
@@ -382,7 +400,7 @@
     }
   ],
   "inventoryCheck": {
-    "date": "2026-12-08",
+    "date": "2026-12-12",
     "scope": "Recursive .pdf filenames against exact catalogue relative paths; not a full byte/hash or semantic-coverage audit",
     "recursivePdfFiles": 110,
     "notMatchedByExactCatalogueFilename": [

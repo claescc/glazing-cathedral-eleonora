@@ -165,6 +165,17 @@
       <p>Source: Hilda Carr, <cite>Carve Your Clay</cite>, Quarry Books, first published 2020, “Sgraffito Vase”, “Forming”, PDF pages 73–75. Original synthesis; source pages visually checked 11 December 2026. Printed page numbers and an edition number are not established for these supplied pages. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=411#source-library">Publication details, PDF page 411 →</a>.</p>`;
     learning.append(vaseForm);
 
+    const vaseSlip = document.createElement('article');
+    vaseSlip.id = 'carving-sgraffito-slip-layers';
+    vaseSlip.className = 'knowledge-paths';
+    vaseSlip.innerHTML = `<h3>Sgraffito vase: build an even slip layer without dragging</h3>
+      <p>Carr’s next stages connect the leather-hard form with the coloured surface that will later be carved.</p>
+      <ul><li><strong>Finish the base first:</strong> once the cylinder is leather-hard, Carr trims its underside and gives its lower edge a chamfer. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=76#source-library">Base trimming, PDF page 76 →</a>.</li>
+      <li><strong>Support the cylinder for brushing:</strong> she dampens the wheel head and centres the leather-hard cylinder upright to hold it during slip application. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=77#source-library">Positioning for slip, PDF page 77 →</a>.</li>
+      <li><strong>Let the brush carry the slip:</strong> Carr loads a flat brush generously, then brushes lightly up and down to obtain even coverage without dragging. Her project uses 2–3 coats, allowing each to become non-sticky before the next. This coat count belongs to her example, not every slip and clay combination. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=78#source-library">Brushing and drying between coats, PDF page 78 →</a>.</li></ul>
+      <p>Source: Hilda Carr, <cite>Carve Your Clay</cite>, Quarry Books, first published 2020, “Sgraffito Vase”, PDF pages 76–78. Original synthesis; source pages visually checked 12 December 2026. Printed page numbers and an edition number are not established for these supplied pages. These observations do not supply a slip recipe, carving sequence or firing schedule. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=411#source-library">Publication details, PDF page 411 →</a>.</p>`;
+    learning.append(vaseSlip);
+
 
 
 
