@@ -164,6 +164,9 @@ async function checkNavigationPresetContract() {
     await page.goto(`${base}reading.html`,{waitUntil:'domcontentloaded'});await page.reload({waitUntil:'domcontentloaded'});await page.evaluate(()=>document.fonts.ready);
     const rooms=page.locator('#roomsButton');
     const paint=()=>rooms.evaluate(e=>{const s=getComputedStyle(e);return {color:s.color,background:s.backgroundColor,shadow:s.boxShadow,weight:getComputedStyle(e.querySelector('b')).fontWeight}});
+    // Route activation can start a navigation colour/marker transition after
+    // fonts are ready. Compare the settled preset, not an intermediate frame.
+    await rooms.evaluate(async e=>{getComputedStyle(e).backgroundColor;await Promise.all(e.getAnimations({subtree:true}).map(animation=>animation.finished));});
     const original=await paint();evidence.push({width,theme,...original});
     await page.locator('.mobile-nav').screenshot({path:resolve(root,`.audit-artifacts/nav-preset-${width}-${theme}.png`)});
     // A native consumer with no Cathedral page attribute, Rooms ID or mobile-nav class.
