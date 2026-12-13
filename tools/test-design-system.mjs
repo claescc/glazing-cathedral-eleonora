@@ -505,9 +505,15 @@ async function checkSourcePaginationFocus() {
     await page.waitForFunction(()=>!document.querySelector('.back-to-top')?.hasAttribute('data-content-overlap'));
     assert.equal(await page.locator('.back-to-top').isVisible(),true,'Back to top returns after focus leaves and its reading area is clear');
     if(noticePresent) {
-      await positionClearNotice(page);
-      const label=page.locator('#constructionNotice').locator('.cnx-label-group');await label.waitFor({state:'visible'});
-      if(enlarged&&width===375&&theme==='contrast') {await label.locator('.cnx-label').click();assert.equal(await page.locator('#constructionNotice').locator('dialog').isVisible(),true);await page.keyboard.press('Escape');}
+      const clearNoticePosition=await positionClearNotice(page,{optional:true});
+      const label=page.locator('#constructionNotice').locator('.cnx-label-group');
+      if(clearNoticePosition!==null) {
+        await label.waitFor({state:'visible'});
+        if(enlarged&&width===375&&theme==='contrast') {await label.locator('.cnx-label').click();assert.equal(await page.locator('#constructionNotice').locator('dialog').isVisible(),true);await page.keyboard.press('Escape');}
+      } else {
+        assert.equal(await label.isVisible(),false);
+        assert.equal(await page.locator('#constructionNotice').evaluate(e=>e.hasAttribute('data-content-overlap')||e.hasAttribute('data-footer-visible')),true,'Terminal pagination retains content/footer priority when no clear Notice slot exists');
+      }
     }
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
     console.log(`PASS source pagination ${width}/${theme}/${enlarged?'200':'100'}%/${terminal?'last':'more'}/${noticePresent?'notice':'dismissed'}: actual page IDs, revealed focus, source activation, Escape return and sibling book pagination`);
