@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12",
+  "updated": "2026-12-13",
   "scope": "Incremental teaching integration; does not certify complete library coverage",
   "entries": [
     {
@@ -74,14 +74,18 @@
         76,
         77,
         78,
+        79,
+        80,
+        81,
+        82,
         411
       ],
       "printedPage": null,
       "editionYear": 2020,
-      "method": "Original PDF pages rendered with Poppler or PyMuPDF and visually read; extracted text used only for discovery. The 12 December review used PyMuPDF.",
+      "method": "Original PDF pages rendered with Poppler or PyMuPDF and visually read; extracted text used only for discovery. The 13 December review used PyMuPDF.",
       "topic": "Incremental carving readiness, tool and forming choices, glaze visibility, and geometric-tile preparation and sgraffito pattern trials",
       "destination": "learn.html#carving-clay-readiness",
-      "nextReview": "Continue from PDF page 79 in Sgraffito Vase. Pages 76–78 base trimming and slip application integrated; subsequent carving and firing remain unreviewed. PDF page 67 remains deferred for a current studio-dust-control review.",
+      "nextReview": "Continue from PDF page 82, Finishes, then page 83 in Carve Your Clay. Pages 79–81 slip-border refinement, guidelines and carving direction integrated. Page 82 post-bisque sanding remains deferred for a current studio-dust-control review, as does page 67.",
       "updates": [
         {
           "date": "2026-11-21",
@@ -328,6 +332,23 @@
             "sourceCoats": "2–3",
             "scope": "Carr’s project-specific count; original page visually checked with PyMuPDF rendering"
           }
+        },
+        {
+          "date": "2026-12-13",
+          "pdfPages": [
+            79,
+            80,
+            81
+          ],
+          "contextReviewedPdfPages": [
+            79,
+            80,
+            81,
+            82,
+            411
+          ],
+          "addition": "Separate slip-border refinement from pattern cutting; horizontal row guides and banding-wheel access; rounded loop-tool cuts completed after inverting the vessel. No complete finishing or firing procedure inferred.",
+          "destination": "learn.html#carving-sgraffito-guided-cuts"
         }
       ],
       "publicationDetails": {
@@ -395,12 +416,19 @@
           ],
           "status": "Visually reviewed as context; not integrated",
           "reason": "Finished-vase grouping photograph; no separate teaching claim inferred."
+        },
+        {
+          "pdfPages": [
+            82
+          ],
+          "status": "Visually reviewed as context; not integrated",
+          "reason": "Post-bisque sanding deferred for a current studio-dust-control review. Transparent/gloss glaze finish observations retained for the next incremental review."
         }
       ]
     }
   ],
   "inventoryCheck": {
-    "date": "2026-12-12",
+    "date": "2026-12-13",
     "scope": "Recursive .pdf filenames against exact catalogue relative paths; not a full byte/hash or semantic-coverage audit",
     "recursivePdfFiles": 110,
     "notMatchedByExactCatalogueFilename": [

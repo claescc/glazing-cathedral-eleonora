@@ -176,6 +176,17 @@
       <p>Source: Hilda Carr, <cite>Carve Your Clay</cite>, Quarry Books, first published 2020, “Sgraffito Vase”, PDF pages 76–78. Original synthesis; source pages visually checked 12 December 2026. Printed page numbers and an edition number are not established for these supplied pages. These observations do not supply a slip recipe, carving sequence or firing schedule. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=411#source-library">Publication details, PDF page 411 →</a>.</p>`;
     learning.append(vaseSlip);
 
+    const guidedCuts = document.createElement('article');
+    guidedCuts.id = 'carving-sgraffito-guided-cuts';
+    guidedCuts.className = 'knowledge-paths';
+    guidedCuts.innerHTML = `<h3>Sgraffito vase: separate the slip border from the carved pattern</h3>
+      <p>After the <a href="#carving-sgraffito-slip-layers">slip coats</a>, Carr refines their boundary before cutting the repeated decoration. Her Sgraffito Vase sequence treats these as separate operations.</p>
+      <ul><li><strong>Define the edge of the coloured band:</strong> when the final slip coat is dry, Carr centres the pot on the wheel again and tidies the slip boundary with a loop tool. She identifies a flat-edged strip tool as another way to sharpen that edge. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=79#source-library">Refining the slip border, PDF page 79 →</a>.</li>
+      <li><strong>Lay out the rows before cutting:</strong> Carr uses horizontal chalk guidelines made with a dressmakers’ hem-marking tool. A banding wheel lets her work around the vessel while following those guides. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=80#source-library">Carving guidelines, PDF page 80 →</a>.</li>
+      <li><strong>Change the working direction to finish the cut:</strong> she uses the rounded end of a loop tool to cut through the slip, with a caution against cutting too deeply. Carr starts the upper part of each mark, then inverts the pot to finish it neatly from the other direction. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=81#source-library">Loop-tool cuts and turning the vessel, PDF page 81 →</a>.</li></ul>
+      <p>Source: Hilda Carr, <cite>Carve Your Clay</cite>, Quarry Books, first published 2020, “Sgraffito Vase”, PDF pages 79–81. Original synthesis; source pages visually checked 13 December 2026. Printed page numbers and an edition number are not established for these supplied pages. These are selected project observations; they do not supply a complete finishing or firing procedure. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=411#source-library">Publication details, PDF page 411 →</a>.</p>`;
+    learning.append(guidedCuts);
+
 
 
 
