@@ -98,6 +98,50 @@ async function showFooter(page,footer) {
     return rect.top<innerHeight&&rect.bottom>0&&document.querySelector('.back-to-top')?.hidden&&noticeYielded;
   });
 }
+async function positionClearNotice(page, {optional=false}={}) {
+  await page.evaluate(()=>document.activeElement?.blur());
+  const position=await page.evaluate(async()=>{
+    const origin=scrollY;
+    for(let y=0;y<=13000;y+=100){
+      scrollTo({top:y,behavior:'instant'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+      const host=document.querySelector('#constructionNotice'),label=host?.shadowRoot?.querySelector('.cnx-label-group');
+      if(label&&!host.hidden&&getComputedStyle(label).visibility==='visible')return scrollY;
+    }
+    scrollTo({top:origin,behavior:'instant'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    const label=document.querySelector('#constructionNotice')?.shadowRoot?.querySelector('.cnx-label-group');
+    return label&&getComputedStyle(label).visibility==='visible'?scrollY:null;
+  });
+  if(position===null&&!optional)throw Error('No clear construction Notice position');
+  return position;
+}
+
+async function checkNoticeReadingClearance() {
+ const evidence=[];
+ for(const route of ['learn','reading'])for(const width of [320,375,1440])for(const theme of ['light','dark','contrast'])for(const enlarged of [false,true]) {
+  const page=await freshPage({viewport:{width,height:667}});
+  await page.addInitScript(theme=>{localStorage.setItem('eleonora-appearance-v2',theme);sessionStorage.setItem('cathedral-construction-seen','yes');},theme);
+  await page.goto(`${base}${route}.html`,{waitUntil:'domcontentloaded'});await page.reload({waitUntil:'domcontentloaded'});await settlePageContent(page);
+  await page.locator('#constructionNotice .cnx-label-group').waitFor({state:'attached'});
+  if(enlarged)await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+  const result=await page.evaluate(async()=>{
+   let collisions=0,clear=0,yielded=0,first=null;
+   for(let y=500;y<=4500;y+=100){
+    scrollTo({top:y,behavior:'instant'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    const label=document.querySelector('#constructionNotice').shadowRoot.querySelector('.cnx-label-group'),b=label.getBoundingClientRect();
+    const intersects=r=>r.width>0&&r.height>0&&r.left<b.right&&r.right>b.left&&r.top<b.bottom&&r.bottom>b.top;
+    const walker=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT),range=document.createRange();let n,collision=false;
+    while(n=walker.nextNode()){if(!n.textContent.trim()||getComputedStyle(n.parentElement).visibility!=='visible'||!n.parentElement.getClientRects().length)continue;range.selectNodeContents(n);if([...range.getClientRects()].some(intersects)){collision=true;break;}}
+    if(!collision)collision=[...document.querySelectorAll('main button,main input,main select,main textarea,main summary')].some(e=>getComputedStyle(e).visibility==='visible'&&[...e.getClientRects()].some(intersects));
+    const shown=getComputedStyle(label).visibility==='visible';if(shown&&collision){collisions++;first??=y;}else if(collision)yielded++;else if(shown)clear++;
+   }
+   return {collisions,clear,yielded,first};
+  });
+  evidence.push({route,width,theme,enlarged,...result});console.log(`PASS construction notice clearance ${route}/${width}/${theme}/${enlarged?'200':'100'}%: ${result.clear} clear, ${result.yielded} yielding samples`);
+  assert.equal(result.collisions,0,'Floating Notice must not obscure unfocused reading text or controls');
+  await page.close();
+ }
+ await writeFile(resolve(root,'.audit-artifacts/notice-reading-clearance.json'),JSON.stringify(evidence,null,2));
+}
 async function checkFooterLinks() {
   for(const theme of ['light','dark','contrast'])for(const dismissed of [false,true]) {
     const page=await freshPage({viewport:{width:375,height:900}});
@@ -458,9 +502,10 @@ async function checkSourcePaginationFocus() {
     if(width===375)await page.screenshot({path:resolve(root,`.audit-artifacts/pagination-focus-${terminal?'last':'more'}-${theme}-${enlarged?'200':'100'}-${noticePresent?'notice':'dismissed'}.png`)});
     await page.evaluate(()=>document.activeElement?.blur());
     await positionClearScrollUtility(page);
-    await page.waitForFunction(()=>!document.querySelector('.back-to-top')?.hasAttribute('data-content-overlap')&&!document.querySelector('#constructionNotice')?.hasAttribute('data-content-overlap'));
+    await page.waitForFunction(()=>!document.querySelector('.back-to-top')?.hasAttribute('data-content-overlap'));
     assert.equal(await page.locator('.back-to-top').isVisible(),true,'Back to top returns after focus leaves and its reading area is clear');
     if(noticePresent) {
+      await positionClearNotice(page);
       const label=page.locator('#constructionNotice').locator('.cnx-label-group');await label.waitFor({state:'visible'});
       if(enlarged&&width===375&&theme==='contrast') {await label.locator('.cnx-label').click();assert.equal(await page.locator('#constructionNotice').locator('dialog').isVisible(),true);await page.keyboard.press('Escape');}
     }
@@ -673,6 +718,8 @@ async function checkScrollControllerLifecycle() {
 try{
   await checkContrastRootCalibration();
   await checkNotebookArchiveReadiness();
+  const constructionVersion=createHash('sha256').update(await readFile(resolve(root,'construction-notice.js'))).digest('hex').slice(0,12);
+  assert.ok((await readFile(resolve(root,'index.html'),'utf8')).includes(`construction-notice.js?v=${constructionVersion}`),'Construction adapter URL follows its own payload');
   const noticeVersion=createHash('sha256').update(await readFile(resolve(root,'cathedral-notice.js'))).digest('hex').slice(0,12);
   assert.ok((await readFile(resolve(root,'index.html'),'utf8')).includes(`cathedral-notice.js?v=${noticeVersion}`),'Notice JavaScript URL follows its own payload, independently of CSS');
   const bridgeVersion=createHash('sha256').update(await readFile(resolve(root,'assets/design-system/page-navigation.js'))).digest('hex').slice(0,12);
@@ -681,6 +728,7 @@ try{
   assert.ok((await readFile(resolve(root,'index.html'),'utf8')).includes(`back-to-top.js?v=${scrollVersion}`),'Generated scroll controller gets a content-addressed URL');
   await checkEditorialSplit();
   await checkNavigationPresetContract();
+  await checkNoticeReadingClearance();
   await checkFooterLinks();
   await checkPrimaryNavigationStates();
   await checkKnowledgeDeepLinks();
@@ -814,7 +862,7 @@ try{
     await page.addInitScript(theme=>{sessionStorage.setItem('cathedral-construction-seen','yes');localStorage.setItem('eleonora-appearance-v2',theme);},theme);
     await page.goto(`${base}${route}.html`,{waitUntil:'domcontentloaded'});await page.reload({waitUntil:'domcontentloaded'});
     const opener=page.locator(route==='atlas'?'#wall .tile':'#recipeRail [data-id]').nth(3);await opener.waitFor();await opener.scrollIntoViewIfNeeded();
-    const label=page.locator('#constructionNotice .cnx-label-group');await label.waitFor();assert.equal(await label.isVisible(),true);
+    const label=page.locator('#constructionNotice .cnx-label-group');await label.waitFor({state:'attached'});
     await opener.click();await page.waitForFunction(()=>document.querySelector('.back-to-top').hidden);
     assert.equal(await label.isVisible(),false);assert.equal(await page.locator('#constructionNotice').getAttribute('data-modal-visible'),'');
     await page.screenshot({path:`${shellEvidence}/modal-utilities-${route}-${theme}.png`});
@@ -824,11 +872,13 @@ try{
       if(notice.hasAttribute('data-modal-visible'))return false;
       const a=document.activeElement.getBoundingClientRect(),b=label.getBoundingClientRect();
       const overlaps=a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
-      return label.checkVisibility({checkVisibilityCSS:true})===!overlaps;
+      return !overlaps||!label.checkVisibility({checkVisibilityCSS:true});
     });
     assert.equal(await page.locator('#constructionNotice').getAttribute('data-modal-visible'),null);
     assert.equal(await opener.evaluate(e=>e===document.activeElement),true);
-    await opener.evaluate(e=>e.blur());await label.waitFor({state:'visible'});
+    await opener.evaluate(e=>e.blur());const clearPosition=await positionClearNotice(page,{optional:true});
+    if(clearPosition!==null)await label.waitFor({state:'visible'});
+    else {assert.equal(await label.isVisible(),false);assert.equal(await page.locator('#constructionNotice').evaluate(e=>e.hasAttribute('data-content-overlap')||e.hasAttribute('data-footer-visible')),true,'Dense task content or the footer retains priority after the modal closes');}
     await page.waitForFunction(()=>document.querySelector('.back-to-top').hidden===(scrollY<400));
     console.log(`PASS modal utility yielding ${route}/${theme}: no background overlay and state restored on close`);await page.close();
   }
@@ -934,13 +984,14 @@ try{
     assert.ok(geometry.top>=0 && geometry.bottom<=height,JSON.stringify(geometry));
     await dialog.locator('.cnx-action').click();
     await page.waitForFunction(()=>!document.querySelector('#constructionNotice').shadowRoot.querySelector('dialog').open);
+    await settlePageContent(page);await positionClearNotice(page);
     const trigger=host.locator('.cnx-label');await trigger.click();await page.keyboard.press('Escape');
     assert.equal(await dialog.isVisible(),false);
     assert.equal(await trigger.evaluate(e=>e===e.getRootNode().activeElement),true);
     await settlePageContent(page);
     await showFooter(page,page.locator('.site-footer'));
     await trigger.waitFor({state:'hidden'});
-    await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+    await positionClearNotice(page);
     await trigger.waitFor({state:'visible'});
     // Storefront tokens change colour without changing component source or behaviour.
     await host.evaluate(e=>e.style.setProperty('--ui-warning','rgb(12, 34, 56)'));
@@ -950,6 +1001,7 @@ try{
     const variant=page.locator('#variant-test');await variant.locator('[role="alert"]').waitFor();
     await variant.locator('.cnx-close').focus();await page.keyboard.press('Enter');assert.equal(await variant.getAttribute('data-dismissed'),'yes');
     assert.equal(await variant.isVisible(),false);
+    await positionClearNotice(page);
     const dismiss=host.getByRole('button',{name:'Dismiss Under construction'});
     const dismissSize=await dismiss.boundingBox();
     assert.ok(dismissSize.width>=48 && dismissSize.height>=48);

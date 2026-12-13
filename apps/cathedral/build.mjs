@@ -25,6 +25,9 @@ await build({entryPoints:[new URL('src/back-to-top.ts',import.meta.url).pathname
 const scrollVersion=createHash('sha256').update(readFileSync(new URL('back-to-top.js',root))).digest('hex').slice(0,12);
 writeFileSync(indexPath,readFileSync(indexPath,'utf8').replace(/(src="back-to-top\.js)[^"]*"/g,`$1?v=${scrollVersion}"`));
 
+const constructionVersion=createHash('sha256').update(readFileSync(new URL('construction-notice.js',root))).digest('hex').slice(0,12);
+writeFileSync(indexPath,readFileSync(indexPath,'utf8').replace(/(src="construction-notice\.js)[^"]*"/g,`$1?v=${constructionVersion}"`));
+
 // Pre-render shared React controls for the existing synchronous reader.
 const template=new URL('page-navigation-template.cjs',root);
 try {
