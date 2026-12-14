@@ -1283,6 +1283,15 @@ try{
         await page.waitForTimeout(450);
         assert.equal(await page.locator('html').getAttribute('data-theme'),theme);
         await checkPrimaryNavigation(page,route,width);
+        if(route==='learn') {
+          const indexed=await page.locator('#sourceLessonIndex a').evaluateAll(links=>links.map(a=>({href:a.getAttribute('href'),label:a.textContent,height:a.getBoundingClientRect().height})));
+          const lessons=await page.locator('#path > article.knowledge-paths[id]').evaluateAll(articles=>articles.map(a=>({href:'#'+a.id,label:a.querySelector('h3').textContent})));
+          assert.ok(lessons.length>0,'Source-led lessons remain present');
+          assert.deepEqual(indexed.map(({href,label})=>({href,label})),lessons,'Every rendered source lesson has an exact labelled index target');
+          for(const link of indexed)assert.ok(link.height>=44,'Shared contextual links retain the control target floor');
+          assert.equal(await page.locator('#sourceLessonIndex').locator('details').count(),0,'Source lesson navigation stays open');
+          assert.equal(await page.getByRole('navigation',{name:'Learning sections',exact:true}).getByRole('link',{name:'Source-led studio lessons',exact:true}).getAttribute('href'),'#sourceLessonIndex');
+        }
         if(route!=='index')assert.equal(await page.locator('.hero').isVisible(),false,`${route}/${width}/${theme}: interior hero stays hidden`);
         let stateHeight,captureHeight,capture;
         for(let attempt=0;attempt<3;attempt++) {

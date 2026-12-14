@@ -186,6 +186,20 @@
       <li><strong>Change the working direction to finish the cut:</strong> she uses the rounded end of a loop tool to cut through the slip, with a caution against cutting too deeply. Carr starts the upper part of each mark, then inverts the pot to finish it neatly from the other direction. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=81#source-library">Loop-tool cuts and turning the vessel, PDF page 81 →</a>.</li></ul>
       <p>Source: Hilda Carr, <cite>Carve Your Clay</cite>, Quarry Books, first published 2020, “Sgraffito Vase”, PDF pages 79–81. Original synthesis; source pages visually checked 13 December 2026. Printed page numbers and an edition number are not established for these supplied pages. These are selected project observations; they do not supply a complete finishing or firing procedure. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=411#source-library">Publication details, PDF page 411 →</a>.</p>`;
     learning.append(guidedCuts);
+    // Derive wayfinding from the rendered lessons so future additions cannot
+    // silently fall outside the index. Reuse the shared contextual-link group.
+    const sourceLessons = [...learning.querySelectorAll(':scope > article.knowledge-paths[id]')];
+    const sourceIndex = document.createElement('nav');
+    sourceIndex.id = 'sourceLessonIndex';
+    sourceIndex.className = 'knowledge-paths';
+    sourceIndex.setAttribute('aria-labelledby', 'sourceLessonIndexTitle');
+    sourceIndex.innerHTML = `<h3 id="sourceLessonIndexTitle">Source-led studio lessons</h3><div class="section-jumps">${sourceLessons.map(article => `<a href="#${esc(article.id)}">${esc(article.querySelector('h3').textContent)}</a>`).join('')}</div>`;
+    sourceLessons[0].before(sourceIndex);
+    const lessonShortcuts = document.createElement('nav');
+    lessonShortcuts.className = 'section-jumps';
+    lessonShortcuts.setAttribute('aria-label', 'Learning sections');
+    lessonShortcuts.innerHTML = '<a href="#chapterShelf">Eight chapters</a><a href="#sourceLessonIndex">Source-led studio lessons</a>';
+    document.getElementById('chapterShelf').before(lessonShortcuts);
 
 
 

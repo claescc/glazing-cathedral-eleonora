@@ -188,3 +188,6 @@ dialog.cnx-notice.cnx-card{position:fixed;inset:0}
 .cnx-scroll-utility[hidden] { display:none; }
 .cnx-scroll-utility[data-content-overlap] { visibility:hidden; }
 .cnx-scroll-utility:focus-visible { outline:var(--ui-focus-width) solid var(--ui-scroll-utility-focus); outline-offset:var(--ui-focus-offset); }
+
+/* Contextual link groups share the control target across every consumer. */
+.section-jumps a { min-block-size:var(--ui-control-height); }
