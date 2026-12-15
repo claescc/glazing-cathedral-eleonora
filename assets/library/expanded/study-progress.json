@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13",
+  "updated": "2026-12-15",
   "scope": "Incremental teaching integration; does not certify complete library coverage",
   "entries": [
     {
@@ -78,6 +78,9 @@
         80,
         81,
         82,
+        83,
+        84,
+        85,
         411
       ],
       "printedPage": null,
@@ -85,7 +88,7 @@
       "method": "Original PDF pages rendered with Poppler or PyMuPDF and visually read; extracted text used only for discovery. The 13 December review used PyMuPDF.",
       "topic": "Incremental carving readiness, tool and forming choices, glaze visibility, and geometric-tile preparation and sgraffito pattern trials",
       "destination": "learn.html#carving-clay-readiness",
-      "nextReview": "Continue from PDF page 82, Finishes, then page 83 in Carve Your Clay. Pages 79–81 slip-border refinement, guidelines and carving direction integrated. Page 82 post-bisque sanding remains deferred for a current studio-dust-control review, as does page 67.",
+      "nextReview": "Continue from PDF page 86 in Carve Your Clay. Page 82 finishing observation integrated; pages 83–85 visually reviewed as photograph-only context. Page 82 post-bisque sanding remains deferred for a current studio-dust-control review, as does page 67.",
       "updates": [
         {
           "date": "2026-11-21",
@@ -349,6 +352,21 @@
           ],
           "addition": "Separate slip-border refinement from pattern cutting; horizontal row guides and banding-wheel access; rounded loop-tool cuts completed after inverting the vessel. No complete finishing or firing procedure inferred.",
           "destination": "learn.html#carving-sgraffito-guided-cuts"
+        },
+        {
+          "date": "2026-12-15",
+          "pdfPages": [
+            82
+          ],
+          "contextReviewedPdfPages": [
+            82,
+            83,
+            84,
+            85,
+            411
+          ],
+          "addition": "Carr’s reported gloss-related darkening of slip and test-tile comparisons before choosing a sgraffito finish. No formula, measured colour change or firing schedule inferred.",
+          "destination": "learn.html#carving-sgraffito-finish-tests"
         }
       ],
       "publicationDetails": {
@@ -421,14 +439,23 @@
           "pdfPages": [
             82
           ],
-          "status": "Visually reviewed as context; not integrated",
-          "reason": "Post-bisque sanding deferred for a current studio-dust-control review. Transparent/gloss glaze finish observations retained for the next incremental review."
+          "status": "Partly integrated; post-bisque sanding deferred",
+          "reason": "Finishes observation integrated on 15 December; post-bisque sanding remains deferred for a current studio-dust-control review."
+        },
+        {
+          "pdfPages": [
+            83,
+            84,
+            85
+          ],
+          "status": "Visually reviewed; no separate teaching addition",
+          "reason": "Photograph-only context: tools, studio and carved-tile work. No new procedure or safety claim inferred from images."
         }
       ]
     }
   ],
   "inventoryCheck": {
-    "date": "2026-12-13",
+    "date": "2026-12-15",
     "scope": "Recursive .pdf filenames against exact catalogue relative paths; not a full byte/hash or semantic-coverage audit",
     "recursivePdfFiles": 110,
     "notMatchedByExactCatalogueFilename": [

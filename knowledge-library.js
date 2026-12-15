@@ -186,6 +186,15 @@
       <li><strong>Change the working direction to finish the cut:</strong> she uses the rounded end of a loop tool to cut through the slip, with a caution against cutting too deeply. Carr starts the upper part of each mark, then inverts the pot to finish it neatly from the other direction. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=81#source-library">Loop-tool cuts and turning the vessel, PDF page 81 →</a>.</li></ul>
       <p>Source: Hilda Carr, <cite>Carve Your Clay</cite>, Quarry Books, first published 2020, “Sgraffito Vase”, PDF pages 79–81. Original synthesis; source pages visually checked 13 December 2026. Printed page numbers and an edition number are not established for these supplied pages. These are selected project observations; they do not supply a complete finishing or firing procedure. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=411#source-library">Publication details, PDF page 411 →</a>.</p>`;
     learning.append(guidedCuts);
+    const finishTests = document.createElement('article');
+    finishTests.id = 'carving-sgraffito-finish-tests';
+    finishTests.className = 'knowledge-paths';
+    finishTests.innerHTML = `<h3>Sgraffito finish tests: gloss can change the slip colour</h3>
+      <p>The <a href="#carving-sgraffito-guided-cuts">carved slip pattern</a> is not the final colour decision. In her Sgraffito Vase finishing note, Carr describes using a simple transparent glaze for her own sgraffito work, then draws attention to a separate effect: a gloss glaze can make the slip look considerably darker.</p>
+      <p>Her practical response is to compare combinations on test tiles before choosing the finish. Use the <a href="#carving-sgraffito-pattern-tests">earlier slip-coated pattern trials</a> as a starting point for deciding which surface to investigate; the finish still needs its own fired comparison. Transparency and the appearance of the slip under the finish are separate things to observe.</p>
+      <p>This is Carr’s reported observation and testing advice, not a prediction that every gloss glaze darkens every slip. The note supplies no glaze formula, measured colour change or firing schedule.</p>
+      <p>Source: Hilda Carr, <cite>Carve Your Clay</cite>, Quarry Books, first published 2020, “Sgraffito Vase”, “Finishes”, PDF page 82. Original synthesis; source page visually checked 15 December 2026. Printed page number and edition number are not established for this supplied page. <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=82#source-library">Read the finishing note, PDF page 82 →</a> · <a href="reading.html?book=carve-your-clay-hilda-carr-eb4c3f28&amp;page=411#source-library">Publication details, PDF page 411 →</a>.</p>`;
+    learning.append(finishTests);
     // Derive wayfinding from the rendered lessons so future additions cannot
     // silently fall outside the index. Reuse the shared contextual-link group.
     const sourceLessons = [...learning.querySelectorAll(':scope > article.knowledge-paths[id]')];
