@@ -81,14 +81,21 @@
         83,
         84,
         85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
         411
       ],
       "printedPage": null,
       "editionYear": 2020,
-      "method": "Original PDF pages rendered with Poppler or PyMuPDF and visually read; extracted text used only for discovery. The 13 December review used PyMuPDF.",
+      "method": "Original PDF pages rendered with Poppler, PyMuPDF or PDFium and visually read; extracted text used only for discovery. The 15 December continuation used PDFium.",
       "topic": "Incremental carving readiness, tool and forming choices, glaze visibility, and geometric-tile preparation and sgraffito pattern trials",
       "destination": "learn.html#carving-clay-readiness",
-      "nextReview": "Continue from PDF page 86 in Carve Your Clay. Page 82 finishing observation integrated; pages 83–85 visually reviewed as photograph-only context. Page 82 post-bisque sanding remains deferred for a current studio-dust-control review, as does page 67.",
+      "nextReview": "Continue from PDF page 93 in Carve Your Clay. Textured Bowl mould-support and surface-preparation observations integrated from pages 86–92. Page 91 thickness discrepancy remains unresolved; post-bisque sanding on pages 67 and 82 remains deferred.",
       "updates": [
         {
           "date": "2026-11-21",
@@ -367,6 +374,27 @@
           ],
           "addition": "Carr’s reported gloss-related darkening of slip and test-tile comparisons before choosing a sgraffito finish. No formula, measured colour change or firing schedule inferred.",
           "destination": "learn.html#carving-sgraffito-finish-tests"
+        },
+        {
+          "date": "2026-12-15",
+          "pdfPages": [
+            87,
+            88,
+            89,
+            90,
+            92
+          ],
+          "contextReviewedPdfPages": [
+            86,
+            87,
+            88,
+            89,
+            90,
+            91,
+            92
+          ],
+          "addition": "Mould-supported carving, loop-tool texture trials, dry mould preparation and smoothing the mould-contact face before transfer; no corrected thickness inferred.",
+          "destination": "learn.html#carving-bowl-mould-support"
         }
       ],
       "publicationDetails": {
@@ -450,6 +478,13 @@
           ],
           "status": "Visually reviewed; no separate teaching addition",
           "reason": "Photograph-only context: tools, studio and carved-tile work. No new procedure or safety claim inferred from images."
+        },
+        {
+          "pdfPages": [
+            91
+          ],
+          "status": "Visually reviewed; thickness value not integrated",
+          "reason": "Source prints approximately 1/4 inch (5 mm); the units are inconsistent. No intended value or correction established from supplied page."
         }
       ]
     }

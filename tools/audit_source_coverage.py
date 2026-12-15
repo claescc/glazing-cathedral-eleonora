@@ -6,6 +6,9 @@ Run after source indexing and OCR. Source files are never modified.
 from pathlib import Path
 import json, hashlib, re, subprocess, collections
 from source_paths import LIB
+from datetime import datetime
+from zoneinfo import ZoneInfo
+AUDIT_DATE = datetime.now(ZoneInfo("Europe/Brussels")).date().isoformat()
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'assets/library/expanded'
@@ -120,6 +123,10 @@ corpus=[p for part in json.loads((OUT/'search-parts.json').read_text()) for p in
 keys=collections.Counter((p['book'],p['page']) for p in corpus)
 failures=[f'Uncatalogued source: {f["file"]}' for f in files if f["status"]=="uncatalogued-source"]
 for b in books:
+    local = next((f for f in files if f['file'] == b['file']), None)
+    if local is None: failures.append(f'{b["id"]}: source file missing locally')
+    elif local['sha256'] is not None and local['sha256'] != b['sha256']:
+        failures.append(f'{b["id"]}: local bytes differ from indexed source')
     if b['status']=='unreadable' or b.get('duplicateOf'):continue
     pages=json.loads((OUT/(b['id']+'.json')).read_text())
     if len(pages)!=b['pages']:failures.append(f'{b["id"]}: page count')
@@ -129,7 +136,20 @@ for b in books:
         if p.get('image') and not (ROOT/p['image']).exists():failures.append(f'{b["id"]}:{p["page"]}: missing image')
 if len({r['id'] for r in recipes})!=len(recipes):failures.append('Duplicate recipe IDs')
 unique=[b for b in books if not b.get('duplicateOf') and b['status']!='unreadable']
-coverage=dict(audited='2026-11-08',scope='Supplied local library against the website source and search corpus',
+gallery = json.loads((ROOT/'assets/family-archive/catalogue.json').read_text())
+art_roots = [p for p in LIB.iterdir() if p.is_dir() and p.name.startswith('Art by Judith')]
+photo_checks = []
+for photo in [p for o in gallery['objects'] for p in o['photographs']] + gallery['studio']:
+    relative = photo['sourceFile']
+    path = LIB / relative if relative.startswith('CERAMIC Creations EJL/') else (art_roots[0] / relative if len(art_roots) == 1 else None)
+    try:
+        match = path is not None and hashlib.sha256(path.read_bytes()).hexdigest() == photo['originalSha256']
+        error = None
+    except OSError as exc:
+        match, error = False, type(exc).__name__
+    photo_checks.append(dict(image=photo['image'],sourceFile=relative,match=match,readError=error))
+    if not match: failures.append(f'{relative}: original photograph could not be verified against captured bytes')
+coverage=dict(audited=AUDIT_DATE,scope='Supplied local library against the website source and search corpus',
     definitions={'indexed':'Searchable extracted or OCR text; not semantic verification',
     'ocr':'Unverified text recognition; consult source image',
     'structured':'Calculator record; its status states its verification level',
@@ -143,9 +163,9 @@ coverage=dict(audited='2026-11-08',scope='Supplied local library against the web
     pagesWithoutText=sum(len(b.get('pagesWithoutText',[])) for b in unique),
     failures=failures),sources=reports,files=files,
     unresolved=[{'type':'unreadable-source','file':b['file'],'reason':b.get('error')} for b in books if b['status']=='unreadable'],
-    photographicIntegration=dict(objects=71,originalViews=114,studioViews=13,manifest='assets/family-archive/catalogue.json',evidence='127 staged photographic originals match captured SHA256 values; current access errors remain listed separately'),
+    photographicIntegration=dict(objects=len(gallery['objects']),originalViews=sum(len(o['photographs']) for o in gallery['objects']),studioViews=len(gallery['studio']),manifest='assets/family-archive/catalogue.json',originalHashesVerified=sum(c['match'] for c in photo_checks),evidence='Current local photographic originals have SHA256 hashes matching the captured gallery manifest',checks=photo_checks),
     remainingEditorialWork='Complete formula-by-formula visual verification and chapter-by-chapter teaching synthesis are not established by indexing or room links.')
 (OUT/'coverage.json').write_text(json.dumps(coverage,ensure_ascii=False,indent=2))
-(OUT/'knowledge-paths.json').write_text(json.dumps(dict(date='2026-11-08',rooms=rooms),ensure_ascii=False))
+(OUT/'knowledge-paths.json').write_text(json.dumps(dict(date=AUDIT_DATE,rooms=rooms),ensure_ascii=False))
 print(json.dumps(coverage['summary'],indent=2))
 if failures:raise SystemExit(1)

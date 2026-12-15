@@ -26,7 +26,7 @@ try:
     paths.append(base+'chapters.json')
 except subprocess.CalledProcessError:
     pass
-for optional in ['additional-recipes.js','archive-gallery.js','tribute.html','notebook.html','app.js',base+'additional-recipes.json',base+'recipe-verification-overrides.json',base+'recipe-review.json','assets/family-archive/catalogue.json']:
+for optional in ['additional-recipes.js','archive-gallery.js','tribute.html','notebook.html','app.js',base+'additional-recipes.json',base+'recipe-verification-overrides.json',base+'recipe-review.json',base+'study-progress.json','assets/family-archive/catalogue.json']:
     try:
         blob(optional)
         paths.append(optional)
