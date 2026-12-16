@@ -5,7 +5,7 @@ export type FocusOverlapOptions = {
   target?: () => Element | null | undefined;
 };
 
-/** Check painted text fragments and native task controls, rather than entire card boxes. */
+/** Check painted text, native task controls and media, rather than entire card boxes. */
 function overlapsReadingContent(content: Element, bounds: DOMRect, utility: HTMLElement) {
   const document = content.ownerDocument;
   const window = document.defaultView!;
@@ -20,7 +20,7 @@ function overlapsReadingContent(content: Element, bounds: DOMRect, utility: HTML
       if (style.display === 'none' || style.visibility !== 'visible') return window.NodeFilter.FILTER_REJECT;
       // Visible text and positioned descendants can extend beyond an ancestor box.
       // Only visibility can prune a subtree; measure fragments independently.
-      return element.matches('button, input, select, textarea, summary, [role="button"], [contenteditable="true"]')
+      return element.matches('button, input, select, textarea, summary, img, video, canvas, cathedral-media, [role="button"], [contenteditable="true"]')
         ? window.NodeFilter.FILTER_ACCEPT : window.NodeFilter.FILTER_SKIP;
     },
   });

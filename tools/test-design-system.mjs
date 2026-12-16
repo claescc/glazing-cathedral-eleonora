@@ -131,7 +131,7 @@ async function checkNoticeReadingClearance() {
     const intersects=r=>r.width>0&&r.height>0&&r.left<b.right&&r.right>b.left&&r.top<b.bottom&&r.bottom>b.top;
     const walker=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT),range=document.createRange();let n,collision=false;
     while(n=walker.nextNode()){if(!n.textContent.trim()||getComputedStyle(n.parentElement).visibility!=='visible'||!n.parentElement.getClientRects().length)continue;range.selectNodeContents(n);if([...range.getClientRects()].some(intersects)){collision=true;break;}}
-    if(!collision)collision=[...document.querySelectorAll('main button,main input,main select,main textarea,main summary')].some(e=>getComputedStyle(e).visibility==='visible'&&[...e.getClientRects()].some(intersects));
+    if(!collision)collision=[...document.querySelectorAll('main button,main input,main select,main textarea,main summary,main img,main video,main canvas,main cathedral-media')].some(e=>getComputedStyle(e).visibility==='visible'&&[...e.getClientRects()].some(intersects));
     const shown=getComputedStyle(label).visibility==='visible';if(shown&&collision){collisions++;first??=y;}else if(collision)yielded++;else if(shown)clear++;
    }
    return {collisions,clear,yielded,first};
@@ -353,7 +353,8 @@ async function checkUnfocusedReadingOverlap() {
     if(enlarged)await page.evaluate(()=>document.documentElement.style.fontSize='200%');
     const result=await page.evaluate(async()=>{
       let visible=0,yielded=0;
-      for(let y=500;y<=4500;y+=100) {
+      // Dense enlarged media may fill the initial sweep. Keep collision checks while seeking a real clear position.
+      for(let y=500;y<=4500||(visible===0&&y<=13000);y+=100) {
         scrollTo({top:y,behavior:'instant'});await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
         const button=document.querySelector('.back-to-top'),bounds=button.getBoundingClientRect();
         if(button.hidden)continue;
@@ -366,7 +367,7 @@ async function checkUnfocusedReadingOverlap() {
           if(!node.textContent.trim()||getComputedStyle(node.parentElement).visibility!=='visible'||!node.parentElement.getClientRects().length)continue;
           range.selectNodeContents(node);if([...range.getClientRects()].some(overlaps)){collision=true;break;}
         }
-        if(!collision)collision=[...document.querySelectorAll('main button,main input,main select,main textarea,main summary')].some(element=>getComputedStyle(element).visibility==='visible'&&[...element.getClientRects()].some(overlaps));
+        if(!collision)collision=[...document.querySelectorAll('main button,main input,main select,main textarea,main summary,main img,main video,main canvas,main cathedral-media')].some(element=>getComputedStyle(element).visibility==='visible'&&[...element.getClientRects()].some(overlaps));
         const shown=getComputedStyle(button).visibility==='visible';
         if(shown&&collision)throw Error(`Utility obscures unfocused reading content at ${y}px`);
         if(shown)visible++;else if(collision)yielded++;
@@ -695,6 +696,19 @@ async function checkScrollControllerLifecycle() {
     await page.evaluate(()=>window.__scrollFixture.querySelector('[data-reading-fixture]').remove());
     await page.waitForFunction(()=>!window.__scrollFixture.querySelector('button').hasAttribute('data-content-overlap'));
 
+    // Replaced images and a media host with a shadow-root image are reading content.
+    for(const tag of ['img','cathedral-media']) {
+      await page.evaluate(tag=>{
+        const media=document.createElement(tag);media.dataset.readingFixture='';media.style.cssText='position:fixed;top:500px;left:0;width:180px;height:120px';
+        if(tag==='img')media.src='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="180" height="120"><rect width="180" height="120" fill="blue"/></svg>';
+        else media.setAttribute('src','assets/glazes/tile_cobalt.png');
+        window.__scrollFixture.append(media);
+      },tag);
+      await page.waitForFunction(()=>window.__scrollFixture.querySelector('button').hasAttribute('data-content-overlap'));
+      await page.evaluate(()=>window.__scrollFixture.querySelector('[data-reading-fixture]').remove());
+      await page.waitForFunction(()=>!window.__scrollFixture.querySelector('button').hasAttribute('data-content-overlap'));
+    }
+
     // An ancestor's box cannot bound visible overflowing or positioned descendants.
     await page.evaluate(()=>{const wrapper=document.createElement('div');wrapper.dataset.readingFixture='';wrapper.style.cssText='position:fixed;top:200px;left:0;width:1px;height:1px;overflow:visible';wrapper.innerHTML='<span style="position:fixed;top:500px;left:0">Visible descendant outside ancestor</span>';window.__scrollFixture.append(wrapper)});
     await page.waitForFunction(()=>window.__scrollFixture.querySelector('button').hasAttribute('data-content-overlap'));
@@ -721,7 +735,7 @@ async function checkScrollControllerLifecycle() {
     assert.deepEqual(result,{hidden:false,scrollY:1400,overlap:false,clipped:false},'Dispose removes mutation, scroll, click and overlap behaviour');
     await page.close();
   }
-  console.log('PASS 6 scroll controller lifecycle contracts: unfocused text/empty controls, mutation restoration, independent selectors, modal/footer yielding, custom threshold, keyboard focus, tabindex restoration and disposal');
+  console.log('PASS 6 scroll controller lifecycle contracts: unfocused text/empty controls/images/media hosts, mutation restoration, independent selectors, modal/footer yielding, custom threshold, keyboard focus, tabindex restoration and disposal');
 }
 
 try{
