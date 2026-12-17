@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16",
+  "updated": "2026-12-17",
   "scope": "Incremental teaching integration; does not certify complete library coverage",
   "entries": [
     {
@@ -92,14 +92,19 @@
         94,
         95,
         96,
+        97,
+        98,
+        99,
+        100,
+        101,
         411
       ],
       "printedPage": null,
       "editionYear": 2020,
-      "method": "Original PDF pages rendered with Poppler, PyMuPDF or PDFium and visually read; extracted text used only for discovery. The 15 December continuation used PDFium. The 16 December continuation used Poppler-rendered original PDF pages.",
+      "method": "Original PDF pages rendered with Poppler, PyMuPDF or PDFium and visually read; extracted text used only for discovery. The 15 December continuation used PDFium. The 16 December continuation used Poppler-rendered original PDF pages. The 17 December continuation used Poppler-rendered original PDF pages.",
       "topic": "Incremental carving readiness, tool and forming choices, glaze visibility, and geometric-tile preparation and sgraffito pattern trials",
       "destination": "learn.html#carving-clay-readiness",
-      "nextReview": "Continue from PDF page 97 in Carve Your Clay. Textured Bowl transfer, seating, rim trimming and leather-hard preparation integrated through page 96. Page 91 thickness discrepancy remains unresolved; post-bisque sanding on pages 67 and 82 remains deferred.",
+      "nextReview": "Continue from PDF page 102 in Carve Your Clay. Textured Bowl off-centre carving composition, rim treatment and surface refinement integrated through page 101. Page 91 thickness discrepancy remains unresolved; post-bisque sanding on pages 67 and 82 remains deferred.",
       "updates": [
         {
           "date": "2026-11-21",
@@ -410,6 +415,18 @@
           ],
           "addition": "Canvas-supported slab transfer, progressive mould seating without trapped air, rim trimming and smoothing before leather-hard carving; no elapsed drying time inferred.",
           "destination": "learn.html#carving-bowl-transfer"
+        },
+        {
+          "date": "2026-12-17",
+          "pdfPages": [
+            97,
+            98,
+            99,
+            100,
+            101
+          ],
+          "addition": "Off-centre outward carving, progressively developed texture, project-specific rim treatment, directional sponging and exterior refinement after mould release. Repeated readiness guidance cross-linked; no firing procedure inferred.",
+          "destination": "learn.html#carving-bowl-pattern"
         }
       ],
       "publicationDetails": {
@@ -505,7 +522,7 @@
     }
   ],
   "inventoryCheck": {
-    "date": "2026-12-16",
+    "date": "2026-12-17",
     "scope": "Recursive .pdf filenames against exact catalogue relative paths; not a full byte/hash or semantic-coverage audit",
     "recursivePdfFiles": 110,
     "notMatchedByExactCatalogueFilename": [
