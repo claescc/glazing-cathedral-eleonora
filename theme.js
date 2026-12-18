@@ -15,6 +15,14 @@
       ? (contrastQuery.matches ? "contrast" : darkQuery.matches ? "dark" : "light")
       : preference;
     document.documentElement.dataset.theme = theme;
+    const button = document.getElementById("settingsButton");
+    const symbol = button?.querySelector(`template[data-appearance-symbol="${theme}"]`);
+    const current = button?.querySelector(':scope > [data-ui-component="icon"]');
+    if (symbol?.content.firstElementChild && current) {
+      const next = symbol.content.firstElementChild;
+      if (current.dataset.icon !== next.dataset.icon) current.replaceWith(next.cloneNode(true));
+      button.title = `Appearance: ${{light: "Light", dark: "Dark", contrast: "High contrast"}[theme]}`;
+    }
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.content = theme === "dark" ? "#171b1c" : theme === "contrast" ? "#ffffff" : "#f7f5f0";
   }
@@ -33,6 +41,7 @@
   darkQuery.addEventListener("change", apply);
   contrastQuery.addEventListener("change", apply);
   document.addEventListener("DOMContentLoaded", () => {
+    apply();
     syncControls();
     document.querySelectorAll(".theme-select").forEach(select => select.addEventListener("change", () => choose(select.value)));
     document.querySelectorAll('input[name="appearance"]').forEach(input => input.addEventListener("change", () => { if (input.checked) choose(input.value); }));

@@ -773,12 +773,17 @@ try{
     await page.goto(`${base}${route}.html`,{waitUntil:'domcontentloaded'});await page.reload({waitUntil:'domcontentloaded'});
     const icons=page.locator('.threshold nav:first-child [data-ui-component="icon"], .mobile-nav [data-ui-component="icon"], #settingsClose [data-ui-component="icon"]');
     assert.equal(await icons.count(),15,'All shell icons must use the reusable SVG component');
+    const appearance = page.getByRole('button',{name:'Appearance',exact:true});
+    const appearanceIcon = appearance.locator(':scope > [data-ui-component="icon"]');
+    assert.equal(await appearanceIcon.getAttribute('data-icon'),({light:'light_mode',dark:'dark_mode',contrast:'contrast'})[theme]);
+    assert.ok(await appearanceIcon.isVisible(),'The icon-only appearance action must remain visible on small screens');
+    assert.equal((await appearance.textContent()).trim(),'','Appearance has an icon-only visible label');
     for(const icon of await icons.evaluateAll(es=>es.filter(e=>e.checkVisibility()).map(e=>({name:e.dataset.icon,text:e.textContent.trim(),paths:e.querySelectorAll('svg path').length,width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height})))) {
       assert.equal(icon.text,'','SVG navigation must contain no fallback ligature text');assert.ok(icon.paths>0,icon.name+' has a vector path');
       assert.equal(icon.width,24,icon.name+' retains icon width without fonts');assert.equal(icon.height,24,icon.name+' retains icon height without fonts');
     }
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Font failure must not overflow the shell');
-    await page.getByRole('button',{name:'Settings',exact:true}).click();await page.locator('#settingsDialog').waitFor({state:'visible'});
+    await page.getByRole('button',{name:'Appearance',exact:true}).click();await page.locator('#settingsDialog').waitFor({state:'visible'});
     await page.getByRole('button',{name:'Close settings',exact:true}).click();
     if(route==='index'&&width===375)await page.screenshot({path:resolve(shellEvidence,`shell-icons-${theme}.png`)});
     console.log(`PASS shell SVG icons ${route}/${width}/${theme}: fonts blocked, fixed geometry, named controls and Settings interaction`);
@@ -984,11 +989,13 @@ try{
       await page.locator('#settingsClose').click();
       await page.reload({waitUntil:'domcontentloaded'});
       assert.equal(await page.locator('html').getAttribute('data-theme'),theme,'Appearance persists after reload');
+      assert.equal(await page.locator('#settingsButton > [data-icon]').getAttribute('data-icon'),({light:'light_mode',dark:'dark_mode',contrast:'contrast'})[theme],'Appearance icon follows the persisted mode');
     }
     await page.locator('#settingsButton').click();await page.locator('input[name="appearance"][value="auto"]').check();await page.locator('#settingsClose').click();
     await page.emulateMedia({colorScheme:'dark',contrast:'no-preference'});await page.waitForFunction(t=>document.documentElement.dataset.theme===t,'dark');
     await page.emulateMedia({colorScheme:'light',contrast:'more'});await page.waitForFunction(t=>document.documentElement.dataset.theme===t,'contrast');
     await page.emulateMedia({colorScheme:'light',contrast:'no-preference'});await page.waitForFunction(t=>document.documentElement.dataset.theme===t,'light');
+    assert.equal(await page.locator('#settingsButton > [data-icon]').getAttribute('data-icon'),'light_mode','System updates the appearance icon');
     console.log('PASS appearance: real controls, three presets, reload persistence and System preferences');
     await page.close();
   }

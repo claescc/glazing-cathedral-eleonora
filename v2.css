@@ -129,7 +129,7 @@ body[data-page] .site-footer { display:grid; grid-template-columns:2fr 1fr 1fr; 
  .threshold > nav:first-child { padding:8px 16px; gap:8px; }
  .threshold .seal { font-size:13px; }
  .threshold .seal span { max-width:120px; }
- .threshold > nav:first-child .appbar-utility>span:last-of-type { display:none; }
+ .threshold > nav:first-child .appbar-utility>span:last-of-type:not([data-ui-component="icon"]) { display:none; }
  body[data-page] .mobile-nav { position:fixed; top:auto; bottom:0; width:100%; padding:4px 6px env(safe-area-inset-bottom); justify-content:space-around; z-index:60; border-top:1px solid var(--v2-line); }
  body[data-page] .mobile-nav a,body[data-page] .mobile-nav button { display:flex; flex-direction:column; flex:1; min-height:52px; padding:3px; border:0; background:none; }
  body[data-page] .mobile-nav a>span,body[data-page] .mobile-nav button>.material-symbols-rounded { display:block; height:26px; width:auto; padding:0; }
