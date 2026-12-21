@@ -738,7 +738,21 @@ async function checkScrollControllerLifecycle() {
   console.log('PASS 6 scroll controller lifecycle contracts: unfocused text/empty controls/images/media hosts, mutation restoration, independent selectors, modal/footer yielding, custom threshold, keyboard focus, tabindex restoration and disposal');
 }
 
+async function checkSealFraming() {
+  const page = await freshPage({viewport:{width:320,height:320}});
+  await page.goto(`${base}assets/brand/ejl-sunflower-seal-centred.svg`);
+  const offset = await page.evaluate(() => {
+    const svg = document.querySelector('svg'), artwork = svg.getBBox(), frame = svg.viewBox.baseVal;
+    return {x:artwork.x + artwork.width / 2 - frame.x - frame.width / 2,
+      y:artwork.y + artwork.height / 2 - frame.y - frame.height / 2};
+  });
+  assert.ok(Math.abs(offset.x) < 0.0001 && Math.abs(offset.y) < 0.0001,
+    `Sunflower artwork must be centred within its SVG viewport: ${JSON.stringify(offset)}`);
+  await page.close();
+  console.log('PASS sunflower framing: artwork bounds centred within SVG viewport');
+}
 try{
+  await checkSealFraming();
   await checkContrastRootCalibration();
   await checkNotebookArchiveReadiness();
   const constructionVersion=createHash('sha256').update(await readFile(resolve(root,'construction-notice.js'))).digest('hex').slice(0,12);

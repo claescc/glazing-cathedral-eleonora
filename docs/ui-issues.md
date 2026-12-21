@@ -686,3 +686,8 @@ User-requested change: replace the app-bar gear/text entry with an icon-only app
 The 18 Home/Reading width/theme checks passed locally, including blocked icon fonts, actual keyboard activation and dialog return. Full final-source audit and canonical release verification are recorded in the release receipt; local preview alone is not publication evidence. The 17 December Carr lesson and source cursor remain unchanged.
 
 Final local validation: frozen install, workspace build/check and the default all-route audit passed on the final source. All 117 states reported zero runtime, configured text-contrast or overflow failures. All 13 overview/footer sheets and 236 changed long-page viewport tiles were inspected; 469 other tiles matched the previously inspected canonical baseline pixel-for-pixel. These are browser/desk checks, not participant tests or a complete accessibility certification.
+
+
+## 21 December 2026 · Sunflower seal framing
+
+Canonical SVG measurement confirmed that the artwork bounds centred at (102.025221, 91.039071) did not match the original viewport centre (104.5, 94). Added a centred SVG variant with the same 209 × 188 intrinsic size and unchanged path markup. Its viewport origin is (-2.474779, -2.960928); neither header spacing nor the flower geometry changes. Public shell, footer, favicon and typography specimens consume the variant. The original source asset and its preservation hash remain intact. A browser regression compares actual SVG artwork and viewport centres. Release validation and canonical delivery are recorded separately.
