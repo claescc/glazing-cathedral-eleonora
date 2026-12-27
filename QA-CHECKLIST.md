@@ -2,6 +2,10 @@
 
 Approved scope: 5 October 2026. Read AGENTS.md before execution.
 
+## V3 release assurance · 27 December 2026 (isolated reconciliation draft)
+
+This lightweight process remains valid for scheduled checks and scoped fixes. It cannot serve as the V3 release acceptance suite or authorize V3 deployment. [Issue #2](https://github.com/claescc/glazing-cathedral-eleonora/issues/2), [G−1](https://github.com/claescc/glazing-cathedral-eleonora/issues/2#issuecomment-7961810371), the [mandatory release assurance protocol](https://github.com/claescc/glazing-cathedral-eleonora/issues/2#issuecomment-7961401652) and the [versioned G−1 traceability register](docs/governance/G-MINUS-1-REGISTER.md) define the V3 gates. Record actual test inputs/results, evidence links and unresolved deviations for both products. Mandatory gates include repository and rollback baseline, shared dependency version, build/CI, component/token policy, route/content parity, accessibility, responsive visual validation, tested search/facets and supported-platform PWA behavior, explicit accepted visual/IA preview, verified protection/checks where available, and exact deployed commit plus live production and rollback evidence. Existing CI checks must not be weakened. Untested gates remain pending or blocked; historical runs are not V3 results.
+
 ## Target and execution
 
 Production: https://ceramicscathedral.com/.

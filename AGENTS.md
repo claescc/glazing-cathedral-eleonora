@@ -1,5 +1,15 @@
 # Project instructions
 
+## V3 governance precedence · 27 December 2026 (isolated reconciliation draft)
+
+[Issue #2](https://github.com/claescc/glazing-cathedral-eleonora/issues/2), its [G−1 mandate](https://github.com/claescc/glazing-cathedral-eleonora/issues/2#issuecomment-7961810371) and [release assurance protocol](https://github.com/claescc/glazing-cathedral-eleonora/issues/2#issuecomment-7961401652) govern the V3 programme. The [G−1 register](docs/governance/G-MINUS-1-REGISTER.md) records accepted decisions, historical conflicts, evidence and open gates. G−1 is not passed, and this document is not a V3 release declaration.
+
+- Material Design 3 (M3) exclusively; M2 is not active authority. Use the approved type hierarchy in DESIGN-SYSTEM.md and preserve the approved brand palette and V1/V2 content.
+- Nebula DS is the separate canonical component catalogue and shared implementation. Cathedral is its consumer. Existing private workspace identifiers remain unchanged until distribution is decided. The independent catalogue is not an alternate Cathedral production website.
+- The direct-fix workflow below remains applicable to explicitly scoped small fixes. It does not authorize V3 promotion or bypass the mandatory G−1 baseline acceptance, isolated review branches, evidence gates, and explicit visual/IA user acceptance.
+- Retain current navigation and natural-proportion artwork behavior as the interim baseline; do not silently select or replace an ambiguous reference. MEDIA-COMPONENT.md's older 4:3 cover rule is marked conflicting and held for user decision.
+- Do not alter the preservation baseline, rewrite history, delete branches, substitute hosting, or declare release completion to bypass verification. A V3 declaration requires both products' versioned evidence, approved previews, production deployment and the canonical live checks in Issue #2.
+
 ## Critical: production website is the source of truth
 
 User-confirmed project rule, 2026-10-05.

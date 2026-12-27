@@ -2,6 +2,21 @@
 
 Updated 4 October 2026.
 
+## Active V3 design authority · 27 December 2026 (isolated reconciliation draft)
+
+Historical implementation notes below describe their dated source state, not the approved V3 target. [Issue #2](https://github.com/claescc/glazing-cathedral-eleonora/issues/2) establishes M3 exclusively (M2 excluded). The [independent design-system decision](https://github.com/claescc/glazing-cathedral-eleonora/issues/2#issuecomment-7961329295) and [Nebula DS naming decision](https://github.com/claescc/glazing-cathedral-eleonora/issues/2#issuecomment-7961356936) supersede the internal canonical catalogue proposal and former Complexity Nexus Design System product naming. Nebula DS owns the versioned shared component catalogue and implementation; Cathedral consumes that same version with its brand preset. Existing `@complexity-nexus/*` private package names and historic records are retained pending a reviewed distribution plan.
+
+Approved font hierarchy (D-004; source: Issue #2):
+
+| Role family | Primary | Secondary | Tertiary |
+| --- | --- | --- | --- |
+| Sans serif | Elms Sans | Comfortaa | Montserrat |
+| User-defined technical typography hierarchy | Anonymous Pro | Cutive Mono | Quicksand |
+
+Quicksand occupies the user-defined tertiary technical hierarchy; do not represent it as inherently monospace or use it as an assumed fixed-width face. Historic Roboto, Google Sans Code, Georgia display and Montserrat-primary instructions are superseded where incompatible. The palette and original source text, records, imagery and interactions remain authoritative. Font availability, role-token mapping and actual rendered typography must be verified; this governance change is not implementation evidence.
+
+Retain current navigation and natural-proportion media behavior pending explicit approval of visual/IA and unresolved image-fit changes. Apply M3 component anatomy, variants, states, layout/spacing and accessible behavior across all routes, not merely CSS names. See [G−1 register](docs/governance/G-MINUS-1-REGISTER.md) for all open decisions and release gates.
+
 ## Architecture contract
 
 `PRODUCT-ARCHITECTURE.md` is the canonical product and information-architecture contract. This document implements that contract visually. The shared hierarchy is global shell → room/page identity → local navigation → task controls → content/contextual links. Room colour and editorial character may vary; interaction grammar may not.
@@ -29,7 +44,7 @@ The redesign applies to the whole public site: Home, Atlas, Glaze Families, Reci
 - Recipes starts with Find a formula, Plan glaze layers and Read the source books. Atlas initially renders 36 matches and Recipes 24. Show more appends the next group and focuses its first card. Search and filters operate on the complete collections.
 - Action buttons use explicit semantic foreground/background pairs. Navigation uses links, appearance uses radios, and catalogue choices use selects or swatches.
 - The Home page uses a featured introduction, actual ceramic imagery, room cards and curated routes.
-- Roboto is the interface and reading face. Google Sans Code is retained for technical values. Material Symbols Rounded supplies icons.
+- **Historical typography (superseded for V3 by D-004 above):** Roboto is the interface and reading face. Google Sans Code is retained for technical values. Material Symbols Rounded supplies icons.
 - Light, dark and high contrast modes are available. The semantic M3 colours are applied through `--md-sys-color-*` roles. Ceramic photographs retain their source colours.
 
 ## Ceramic window stories
@@ -44,7 +59,7 @@ Run `node build-static.mjs`, `node tools/check-site.mjs` and `git diff --check`.
 
 ## Interior libraries and gallery · 2 October 2026
 
-Atlas, Glaze Families and Recipes open directly on their task heading. Other interior routes retain a compact decorative ceramic illustration alongside their title panel. Recipes use searchable parchment book cards with actual source photographs; Learn has eight chapter links and reading panels; Masters uses arched surface-reference gallery cards. Georgia is the editorial display face on these book and gallery titles, while M3 controls retain Roboto. Generated artwork is labelled as decorative; historical attribution is never inferred from it. Asset prompts and provenance are recorded in `assets/artwork/README.md`.
+Atlas, Glaze Families and Recipes open directly on their task heading. Other interior routes retain a compact decorative ceramic illustration alongside their title panel. Recipes use searchable parchment book cards with actual source photographs; Learn has eight chapter links and reading panels; Masters uses arched surface-reference gallery cards. **Historical typography (superseded for V3 by D-004):** Georgia is the editorial display face on these book and gallery titles, while M3 controls retain Roboto. Generated artwork is labelled as decorative; historical attribution is never inferred from it. Asset prompts and provenance are recorded in `assets/artwork/README.md`.
 
 ## Navigation and control verification · 4 October 2026
 
